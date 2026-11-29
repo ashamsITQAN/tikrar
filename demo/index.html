@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
 <title>تكرار — تجربة التكرار الدائري المتقاطع</title>
 <style>
   body{font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif;margin:0;background:#f6f7f5;color:#1b2321}
@@ -17,6 +18,11 @@
   ol{margin:0;padding-inline-start:26px} li{padding:2px 6px;border-radius:6px} li.now{background:#d9efe9;font-weight:700}
   #status{font-weight:700;min-height:1.7em} #bar{height:10px;background:#e4e9e6;border-radius:5px;overflow:hidden;margin:6px 0 10px} #fill{height:100%;width:0;background:#0f6b5c}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center} small{color:#586360}
+  #ayah{font:26px/2.1 "Amiri Quran","Amiri","Traditional Arabic",serif;margin:8px 0 4px;text-align:justify}
+  #ayah .ph{border-radius:8px;padding:0 3px;transition:background .15s} #ayah .ph.on{background:#e3f1ec;box-shadow:inset 0 -2px 0 #0f6b5c}
+  #ayah .w.on{background:#0f6b5c;color:#fff;border-radius:5px} #ayah sup{font:12px system-ui,sans-serif;color:#0f6b5c;margin-inline-start:2px}
+  #filerow[hidden],#ayah[hidden]{display:none}
+  #units:disabled{background:#f2f4f3;color:#586360}
 </style>
 </head>
 <body>
@@ -24,12 +30,16 @@
   <h1>تكرار — التكرار الدائري المتقاطع</h1>
   <p class="sub">صفحة تجربة للمكوّن. تعمل بلا صوت (محاكاة بساعة وهمية)، أو مع ملف صوت تختاره وتزمين مقاطعه.</p>
 
-  <fieldset><legend>المقاطع</legend>
-    <p style="margin:0 0 6px"><small>سطر لكل مقطع: البداية والنهاية بالميلي ثانية. المقطع آية أو جملة أو مجموعة كلمات، بحسب تزمين تلاوتك.</small></p>
-    <textarea id="units">0 4000
-4000 9000
-9000 15000</textarea>
-    <div class="row" style="margin-top:8px"><label style="margin:0">ملف الصوت (اختياري) <input type="file" id="file" accept="audio/*"></label><small id="src">بلا صوت: محاكاة.</small></div>
+  <fieldset><legend>التلاوة والمقاطع</legend>
+    <div class="row"><label style="margin:0">المقاطع <select id="preset">
+      <option value="phrases" selected>آية الكرسي بصوت بدر التركي: جملةً جملة (٩ جمل)</option>
+      <option value="ayah">آية الكرسي بصوت بدر التركي: الآية كاملة</option>
+      <option value="manual">مقاطعي: أُدخل تزمينها وملف صوتها</option>
+    </select></label><small id="src">جارٍ تحميل تلاوة بدر التركي…</small></div>
+    <div id="ayah" aria-live="off"></div>
+    <p style="margin:0 0 6px"><small>تلاوة سورة البقرة لبدر التركي مزمّنة على ثلاثة مستويات: الآية، والجملة، والكلمة. المكوّن يلقّن بالجمل أو بالآيات بالخطوات نفسها، والدالة <code>locate</code> تخبر بالجملة والكلمة المتلوّة الآن فتُظلَّلان. سطر لكل مقطع: البداية والنهاية بالميلي ثانية في ملف السورة.</small></p>
+    <textarea id="units" disabled></textarea>
+    <div class="row" id="filerow" hidden style="margin-top:8px"><label style="margin:0">ملف الصوت (اختياري) <input type="file" id="file" accept="audio/*"></label><small>بلا ملف: محاكاة بساعة وهمية.</small></div>
     <audio id="audio" preload="auto"></audio>
   </fieldset>
 
@@ -65,27 +75,62 @@ const clock = (ms) => { const s = Math.round(ms / 1000); return s < 60 ? `${ar(s
 // A stand-in for an <audio> element, for trying the method with no recording at hand.
 class FakeAudio { constructor() { this.currentTime = 0; this.playbackRate = 1; this.ended = false; this._on = false; this._t = 0; setInterval(() => { const n = performance.now(); if (this._on) this.currentTime += ((n - this._t) / 1000) * this.playbackRate; this._t = n; }, 30); }
   play() { this._on = true; this._t = performance.now(); return Promise.resolve(); } pause() { this._on = false; } }
-const fake = new FakeAudio(), audio = $("#audio"); let useFile = false, player = null;
-$("#file").addEventListener("change", (e) => { const f = e.target.files[0]; useFile = !!f; if (f) audio.src = URL.createObjectURL(f); $("#src").textContent = f ? "يُشغَّل الملف المختار؛ تأكد أن التزمين له." : "بلا صوت: محاكاة."; });
+const fake = new FakeAudio(), audio = $("#audio"); let useFile = false, player = null, kursiUrl = "", fileUrl = "";
+$("#file").addEventListener("change", (e) => { const f = e.target.files[0]; fileUrl = f ? URL.createObjectURL(f) : ""; pickAudio(); });
+
+// Ayat al-Kursi (al-Baqarah 255) recited by Badr al-Turki: its nine phrases, and each word with its time, in ms of the surah's audio.
+// From the recitation's three-level timing (ayah, phrase, word); the audio is the reciter's al-Baqarah in Fanar (recitation 11).
+const KURSI = [{"start":6339825,"end":6348205,"words":[["اللَّهُ",6339825,6341000],["لَا",6341000,6342640],["إِلَٰهَ",6342640,6343520],["إِلَّا",6343520,6344360],["هُوَ",6344360,6344780],["الْحَيُّ",6344780,6345680],["الْقَيُّومُ ۚ",6345680,6347940]]},{"start":6348205,"end":6354175,"words":[["لَا",6348521,6348861],["تَأْخُذُهُ",6348861,6349983],["سِنَةٌ",6349983,6351606],["وَلَا",6351606,6352097],["نَوْمٌ ۚ",6352097,6353940]]},{"start":6354175,"end":6358892,"words":[["لَّهُ",6354409,6354908],["مَا",6354908,6355288],["فِي",6355288,6355507],["السَّمَاوَاتِ",6355507,6356824],["وَمَا",6356824,6357353],["فِي",6357353,6357632],["الْأَرْضِ ۗ",6357632,6358495]]},{"start":6358892,"end":6366935,"words":[["مَن",6359300,6360190],["ذَا",6360190,6360480],["الَّذِي",6360480,6361210],["يَشْفَعُ",6361210,6362120],["عِندَهُ",6362120,6364780],["إِلَّا",6364780,6365550],["بِإِذْنِهِ ۚ",6365550,6366660]]},{"start":6366935,"end":6372095,"words":[["يَعْلَمُ",6367259,6367978],["مَا",6367978,6368337],["بَيْنَ",6368337,6368896],["أَيْدِيهِمْ",6368896,6370054],["وَمَا",6370054,6370613],["خَلْفَهُمْ ۖ",6370613,6371860]]},{"start":6372095,"end":6381265,"words":[["وَلَا",6372350,6372869],["يُحِيطُونَ",6372869,6373948],["بِشَيْءٍ",6373948,6375346],["مِّنْ",6375346,6375786],["عِلْمِهِ",6375786,6377584],["إِلَّا",6377584,6378373],["بِمَا",6378373,6379032],["شَاءَ ۚ",6379032,6380940]]},{"start":6381265,"end":6385998,"words":[["وَسِعَ",6381580,6382120],["كُرْسِيُّهُ",6382120,6383260],["السَّمَاوَاتِ",6383260,6384620],["وَالْأَرْضَ ۖ",6384620,6385625]]},{"start":6385998,"end":6389685,"words":[["وَلَا",6386380,6386900],["يَئُودُهُ",6386900,6388080],["حِفْظُهُمَا ۚ",6388080,6389520]]},{"start":6389685,"end":6393645,"words":[["وَهُوَ",6389880,6390350],["الْعَلِيُّ",6390350,6391520],["الْعَظِيمُ",6391520,6393645]]}];
+const WORDS = KURSI.flatMap((p) => p.words.map(([text, start, end]) => ({ text, start, end })));
+fetch("https://api.cms.itqan.dev/recitations/11/?page=2&page_size=1").then((r) => r.json()).then((j) => {
+  const t = j.results && j.results[0]; if (!t || t.surah_number !== 2 || !t.audio_url) throw new Error("no track");
+  kursiUrl = t.audio_url; pickAudio();
+}).catch(() => { $("#src").textContent = "تعذّر تحميل التلاوة من فنار: تعمل الصفحة بمحاكاة بلا صوت."; });
+// The audio for the chosen units: the reciter's al-Baqarah for Ayat al-Kursi, the reader's file for their own units, else the stand-in.
+function pickAudio() {
+  const manual = $("#preset").value === "manual", url = manual ? fileUrl : kursiUrl;
+  useFile = !!url; if (url && audio.dataset.url !== url) { audio.src = url; audio.dataset.url = url; }
+  $("#src").textContent = manual ? (fileUrl ? "يُشغَّل الملف المختار؛ تأكد أن التزمين له." : "بلا صوت: محاكاة.") : kursiUrl ? "تلاوة بدر التركي من فنار، سورة البقرة." : "جارٍ تحميل تلاوة بدر التركي…";
+}
+function showAyah() {
+  const on = $("#preset").value !== "manual"; $("#ayah").hidden = !on; if (!on) return;
+  $("#ayah").replaceChildren(...KURSI.map((p, i) => { const ph = document.createElement("span"); ph.className = "ph"; p.words.forEach(([text], j) => { const w = document.createElement("span"); w.className = "w"; w.textContent = text; ph.append(w, " "); }); const n = document.createElement("sup"); n.textContent = ar(i + 1); ph.append(n, " "); return ph; }));
+}
+function setPreset() {
+  const v = $("#preset").value;
+  if (v === "phrases") $("#units").value = KURSI.map((p) => `${p.start} ${p.end}`).join("\n");
+  if (v === "ayah") $("#units").value = `${KURSI[0].start} ${KURSI[KURSI.length - 1].end}`;
+  $("#units").disabled = v !== "manual"; $("#filerow").hidden = v !== "manual";
+  showAyah(); pickAudio(); if (!player) paintPlan();
+}
+$("#preset").addEventListener("change", setPreset);
+// While the reciter recites: the phrase and the word now heard, found with locate().
+function follow(ms) {
+  if ($("#preset").value === "manual") return;
+  const pi = T.locate(KURSI, ms), wi = T.locate(WORDS, ms);
+  $("#ayah").querySelectorAll(".ph").forEach((el, i) => el.classList.toggle("on", i === pi));
+  $("#ayah").querySelectorAll(".w").forEach((el, i) => el.classList.toggle("on", i === wi));
+}
 
 const units = () => $("#units").value.split("\n").map((l) => l.trim().split(/[\s,;-]+/).map(Number)).filter((p) => p.length >= 2 && p[1] > p[0]).map(([start, end], i) => ({ id: String(i + 1), start, end }));
 const options = () => ({ talqin: +$("#talqin").value, wasl: +$("#wasl").value, sard: +$("#sard").value, link: $("#link").value, mode: $("#mode").value, gap: $("#gap").value === "manual" ? "manual" : +$("#gap").value, speed: +$("#speed").value });
-const label = (s) => `${KIND[s.kind]}: ${s.from === s.to ? "المقطع " + ar(s.from + 1) : "المقاطع " + ar(s.from + 1) + "–" + ar(s.to + 1)} × ${ar(s.reps)}`;
+const unitName = () => ({ phrases: ["الجملة", "الجمل"], ayah: ["الآية", "الآية"] }[$("#preset").value] || ["المقطع", "المقاطع"]);
+const label = (s) => { const [one, many] = unitName(); return `${KIND[s.kind]}: ${s.from === s.to ? one + " " + ar(s.from + 1) : many + " " + ar(s.from + 1) + "–" + ar(s.to + 1)} × ${ar(s.reps)}`; };
 function paintPlan() { const steps = T.plan(units(), options()); $("#plan").replaceChildren(...steps.map((s) => Object.assign(document.createElement("li"), { textContent: label(s) }))); $("#left").textContent = steps.length ? "مدة الجلسة نحو " + clock(T.totalMs(steps, options())) : "لا خطوات."; }
 document.querySelectorAll("#units,input[type=number],select").forEach((el) => el.addEventListener("input", () => { if (!player) paintPlan(); }));
-paintPlan();
+setPreset();
 
 function onAction(a, session) {
   const p = session.progress, s = session.steps[p.step];
   document.querySelectorAll("#plan li").forEach((li, i) => li.classList.toggle("now", a.type !== "done" && i === p.step));
   $("#status").textContent = a.type === "done" ? "تمّت الجلسة." : a.type === "play" ? `${label(s)} — المرة ${ar(a.rep + 1)}: استمع` : a.type === "wait" ? `ردّد الآن (${clock(a.ms)})` : "ردّد ثم اضغط «تابع»";
   $("#left").textContent = a.type === "done" ? "" : "الباقي نحو " + clock(p.remainingMs);
-  if (a.type !== "play") $("#fill").style.width = "0";
+  if (a.type !== "play") { $("#fill").style.width = "0"; follow(-1); }
 }
 $("#start").addEventListener("click", () => {
   if (player) player.stop();
   paintPlan();
-  player = new TikrarPlayer(useFile ? audio : fake, units(), options(), { onAction, onTime: (ms, a) => { $("#fill").style.width = Math.min(100, ((ms - a.start) / (a.end - a.start)) * 100) + "%"; }, onDone: () => { player = null; } });
+  player = new TikrarPlayer(useFile ? audio : fake, units(), options(), { onAction, onTime: (ms, a) => { follow(ms); $("#fill").style.width = Math.min(100, ((ms - a.start) / (a.end - a.start)) * 100) + "%"; }, onDone: () => { player = null; } });
   player.start();
 });
 $("#pause").addEventListener("click", (e) => { if (!player) return; if (player.paused) { player.play(); e.target.textContent = "إيقاف مؤقت"; } else { player.pause(); e.target.textContent = "أكمل"; } });
@@ -93,7 +138,7 @@ $("#go").addEventListener("click", () => player && player.resume());
 $("#next").addEventListener("click", () => player && player.next());
 $("#prev").addEventListener("click", () => player && player.previous());
 $("#restart").addEventListener("click", () => player && player.restart());
-$("#stop").addEventListener("click", () => { if (player) { player.stop(); player = null; } $("#status").textContent = "أُنهيت."; document.querySelectorAll("#plan li").forEach((li) => li.classList.remove("now")); paintPlan(); });
+$("#stop").addEventListener("click", () => { if (player) { player.stop(); player = null; } follow(-1); $("#status").textContent = "أُنهيت."; document.querySelectorAll("#plan li").forEach((li) => li.classList.remove("now")); paintPlan(); });
 </script>
 </body>
 </html>
