@@ -1,6 +1,8 @@
 <div dir="rtl">
 
-# تكرار — التكرار الدائري المتقاطع
+# مكوّن تكرار
+
+**تلقين الحفظ وتصحيح التلاوة من خلال الاستماع للقرّاء المتقنين، بالتكرار الدائري المتقاطع على مستوى الجملة والآية.**
 
 مكوّن برمجي صغير لتطبيقات تحفيظ القرآن، يطبّق طريقة **التكرار الدائري المتقاطع** التي طرحها أحمد شمس في
 [مجتمع إتقان](https://community.itqan.dev/d/432): لا تُحفظ الآيات متفرقة ثم تُجمع في النهاية، بل كل مقطع جديد
@@ -132,14 +134,17 @@ AVPlayer على iOS، أو استطلاع الموضع في Media3/ExoPlayer ع�
 
 ## التجربة والاختبار
 
-- **صفحة تجربة:** `demo/index.html` تعرض الخطة والجلسة، وتعمل بلا صوت (محاكاة) أو مع ملف صوت وتزمينه.
+- **صفحة تجربة:** [ashamsitqan.github.io/tikrar/demo](https://ashamsitqan.github.io/tikrar/demo/) (`demo/index.html`) تعرض الخطة والجلسة، وتعمل بلا صوت (محاكاة) أو مع ملف صوت وتزمينه.
 - **الاختبارات:** `node js/test.mjs` و `python3 python/test_tikrar.py`، وبقية اللغات تُشغَّل في خطوات GitHub Actions
-  (`.github/workflows/tikrar.yml` في جذر المستودع)، وكلها تقرأ `tests/vectors.txt`.
+  (`.github/workflows/tikrar.yml`)، وكلها تقرأ `tests/vectors.txt`.
 
 ## المصدر والترخيص
 
 الطريقة لأحمد شمس، وتبلورت بنقاش أعضاء مجتمع إتقان ومحاولاتهم في تنفيذها. هذا المكوّن مستخرج من تطبيق
-«اقرأ – القرآن الكريم». **الترخيص لم يُحدَّد بعد.**
+[«اقرأ – القرآن الكريم»](https://github.com/ashamsITQAN/iqra-quran-app)، والتطبيق يستعمله في نافذة الحفظ.
+
+**جميع الحقوق محفوظة لأحمد شمس.** يُسمح باستعمال المكوّن لغير الأغراض التجارية. أما الاستعمال التجاري فبإذن مباشر
+من أحمد شمس.
 
 </div>
 
@@ -157,4 +162,7 @@ It works with recitations timed at the **word, phrase and ayah** level: a unit i
 and `locate` reports which ayah, phrase and word is being recited at a moment of playback.
 
 One behaviour, six implementations (JavaScript/TypeScript, Dart, Kotlin, Swift, C#, Python), all passing the same
-`tests/vectors.txt`. The definition is [`SPEC.md`](SPEC.md). Licence: not chosen yet.
+`tests/vectors.txt`. The definition is [`SPEC.md`](SPEC.md). Demo: [ashamsitqan.github.io/tikrar/demo](https://ashamsitqan.github.io/tikrar/demo/).
+
+**Copyright © Ahmad Shams. All rights reserved.** Use for non-commercial purposes is permitted; commercial use requires
+Ahmad Shams's direct permission.
