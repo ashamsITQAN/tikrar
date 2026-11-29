@@ -143,8 +143,9 @@ AVPlayer على iOS، أو استطلاع الموضع في Media3/ExoPlayer ع�
 الطريقة لأحمد شمس، وتبلورت بنقاش أعضاء مجتمع إتقان ومحاولاتهم في تنفيذها. هذا المكوّن مستخرج من تطبيق
 [«اقرأ – القرآن الكريم»](https://github.com/ashamsITQAN/iqra-quran-app)، والتطبيق يستعمله في نافذة الحفظ.
 
-**جميع الحقوق محفوظة لأحمد شمس.** يُسمح باستعمال المكوّن لغير الأغراض التجارية. أما الاستعمال التجاري فبإذن مباشر
-من أحمد شمس.
+**جميع الحقوق محفوظة لأحمد شمس.** يُسمح باستعمال المكوّن لغير الأغراض التجارية، بحسب رخصة
+[PolyForm Noncommercial 1.0.0](LICENSE.md)، ومنها الأفراد والجهات الخيرية والتعليمية. أما الاستعمال التجاري فبإذن مباشر
+من أحمد شمس: itcmahmad@gmail.com
 
 </div>
 
@@ -164,5 +165,6 @@ and `locate` reports which ayah, phrase and word is being recited at a moment of
 One behaviour, six implementations (JavaScript/TypeScript, Dart, Kotlin, Swift, C#, Python), all passing the same
 `tests/vectors.txt`. The definition is [`SPEC.md`](SPEC.md). Demo: [ashamsitqan.github.io/tikrar/demo](https://ashamsitqan.github.io/tikrar/demo/).
 
-**Copyright © Ahmad Shams. All rights reserved.** Use for non-commercial purposes is permitted; commercial use requires
-Ahmad Shams's direct permission.
+**Copyright © Ahmad Shams.** Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): free for
+non-commercial use, including individuals, charities and educational institutions. Commercial use requires Ahmad Shams's
+direct permission: itcmahmad@gmail.com
