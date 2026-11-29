@@ -104,6 +104,9 @@ function setPreset() {
   showAyah(); pickAudio(); if (!player) paintPlan();
 }
 $("#preset").addEventListener("change", setPreset);
+// Listening only has no pause for the learner: the pause menu is disabled then, as in the app.
+const gapState = () => { const listen = $("#mode").value === "listen"; $("#gap").disabled = listen; $("#gap").title = listen ? "في «أستمع فقط» لا مهلة: كل مرة تتلو التي قبلها مباشرة." : ""; };
+$("#mode").addEventListener("change", gapState); gapState();
 // While the reciter recites: the phrase and the word now heard, found with locate().
 function follow(ms) {
   if ($("#preset").value === "manual") return;
