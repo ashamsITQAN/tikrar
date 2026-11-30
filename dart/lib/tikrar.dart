@@ -5,7 +5,7 @@
 /// what the player must do next. Times are whole milliseconds. Works in Flutter and in plain Dart.
 library tikrar;
 
-const String version = '1.2.0';
+const String version = '2.0.0';
 
 /// A stretch of the recitation to memorise: an ayah, several ayahs, a phrase, or a run of words.
 class Unit {
@@ -18,8 +18,8 @@ class Options {
   /// Hearings of each new unit alone, of its joining to what came before, and of the whole passage.
   final int talqin, wasl, sard;
 
-  /// 'none' (each unit alone, no joining), 'previous' (join to the unit before only), 'cumulative' (join from the first unit) or 'deep' (join every way back, nearest first).
-  final String link;
+  /// The kind of repetition: 'plain' (each unit alone, nothing joined, no final recital), 'cumulative' (each unit alone, then the whole), 'linked' (each unit, then joined from the first unit) or 'deep' (each unit, then joined every way back, nearest first).
+  final String kind;
 
   /// 'repeat' (the learner recites after each hearing) or 'listen'.
   final String mode;
@@ -30,14 +30,14 @@ class Options {
   /// The pause lasts until the learner asks to go on.
   final bool manualGap;
   final double speed;
-  const Options({this.talqin = 5, this.wasl = 5, this.sard = 3, this.link = 'cumulative', this.mode = 'repeat', this.gap = 1, this.manualGap = false, this.speed = 1});
+  const Options({this.talqin = 5, this.wasl = 5, this.sard = 3, this.kind = 'linked', this.mode = 'repeat', this.gap = 1, this.manualGap = false, this.speed = 1});
 
   /// Every field within its bounds.
   Options normalized() => Options(
       talqin: talqin < 0 ? 0 : talqin,
       wasl: wasl < 0 ? 0 : wasl,
       sard: sard < 0 ? 0 : sard,
-      link: link == 'none' || link == 'previous' || link == 'deep' ? link : 'cumulative',
+      kind: kind == 'plain' || kind == 'cumulative' || kind == 'deep' ? kind : 'linked',
       mode: mode == 'listen' ? 'listen' : 'repeat',
       gap: gap.isFinite && gap >= 0 ? gap : 1,
       manualGap: manualGap,
@@ -80,15 +80,15 @@ List<Step> plan(List<Unit> units, [Options options = const Options()]) {
   Step step(String kind, int from, int to, int reps) => Step(kind, from, to, reps, units[from].start, units[to].end);
   for (var i = 0; i < units.length; i++) {
     if (o.talqin > 0) steps.add(step('talqin', i, i, o.talqin));
-    if (i > 0 && o.wasl > 0 && o.link != 'none') {
-      if (o.link == 'deep') {
+    if (i > 0 && o.wasl > 0) {
+      if (o.kind == 'linked') {
+        steps.add(step('wasl', 0, i, o.wasl));
+      } else if (o.kind == 'deep') {
         for (var f = i - 1; f >= 0; f--) steps.add(step('wasl', f, i, o.wasl));
-      } else {
-        steps.add(step('wasl', o.link == 'cumulative' ? 0 : i - 1, i, o.wasl));
       }
     }
   }
-  if (units.length > 1 && o.sard > 0) steps.add(step('sard', 0, units.length - 1, o.sard));
+  if (units.length > 1 && o.sard > 0 && o.kind != 'plain') steps.add(step('sard', 0, units.length - 1, o.sard));
   return steps;
 }
 

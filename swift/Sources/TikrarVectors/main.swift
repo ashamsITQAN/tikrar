@@ -32,7 +32,7 @@ for raw in parts(text, "\n") {
         if val != "-" {
             for kv in parts(val, " ") {
                 let (k, v) = cut(kv, at: "=")
-                if k == "link" { opt.link = v }
+                if k == "kind" { opt.kind = v }
                 if k == "mode" { opt.mode = v }
                 if k == "gap" && v == "manual" { opt.manualGap = true }
                 guard let n = Double(v) else { continue }

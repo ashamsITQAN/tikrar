@@ -283,7 +283,7 @@
    ]
   },
   {
-   "name": "previous-link",
+   "name": "plain-kind",
    "units": [
     {
      "id": "1",
@@ -310,7 +310,7 @@
     "talqin": 2,
     "wasl": 2,
     "sard": 1,
-    "link": "previous"
+    "kind": "plain"
    },
    "plan": [
     {
@@ -330,27 +330,11 @@
      "end": 9000
     },
     {
-     "kind": "wasl",
-     "from": 0,
-     "to": 1,
-     "reps": 2,
-     "start": 0,
-     "end": 9000
-    },
-    {
      "kind": "talqin",
      "from": 2,
      "to": 2,
      "reps": 2,
      "start": 9000,
-     "end": 15000
-    },
-    {
-     "kind": "wasl",
-     "from": 1,
-     "to": 2,
-     "reps": 2,
-     "start": 4000,
      "end": 15000
     },
     {
@@ -360,35 +344,19 @@
      "reps": 2,
      "start": 15000,
      "end": 21000
-    },
-    {
-     "kind": "wasl",
-     "from": 2,
-     "to": 3,
-     "reps": 2,
-     "start": 9000,
-     "end": 21000
-    },
-    {
-     "kind": "sard",
-     "from": 0,
-     "to": 3,
-     "reps": 1,
-     "start": 0,
-     "end": 21000
     }
    ],
-   "totalMs": 254000,
+   "totalMs": 84000,
    "remaining": [
     {
      "step": 0,
      "rep": 0,
-     "ms": 254000
+     "ms": 84000
     },
     {
      "step": 3,
      "rep": 1,
-     "ms": 170000
+     "ms": 12000
     }
    ],
    "events": [
@@ -443,28 +411,28 @@
     "wait:5000",
     "play:1/1@4000-9000",
     "wait:5000",
-    "play:2/0@0-9000",
-    "wait:9000",
-    "play:2/1@0-9000",
-    "wait:9000",
-    "play:3/0@9000-15000",
+    "play:2/0@9000-15000",
     "wait:6000",
-    "play:3/1@9000-15000",
+    "play:2/1@9000-15000",
     "wait:6000",
-    "play:4/0@4000-15000",
-    "wait:11000",
-    "play:4/1@4000-15000",
-    "wait:11000",
-    "play:5/0@15000-21000",
+    "play:3/0@15000-21000",
     "wait:6000",
-    "play:5/1@15000-21000",
+    "play:3/1@15000-21000",
     "wait:6000",
-    "play:6/0@9000-21000",
-    "wait:12000",
-    "play:6/1@9000-21000",
-    "wait:12000",
-    "play:7/0@0-21000",
-    "wait:21000",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
+    "done",
     "done",
     "done",
     "done",
@@ -1910,7 +1878,7 @@
     "talqin": -3,
     "wasl": "x",
     "sard": 2.9,
-    "link": "sideways",
+    "kind": "sideways",
     "mode": "sing",
     "gap": -1,
     "speed": 0
@@ -1962,7 +1930,7 @@
    "locate": []
   },
   {
-   "name": "no-link",
+   "name": "cumulative-kind",
    "units": [
     {
      "id": "1",
@@ -1984,7 +1952,7 @@
     "talqin": 3,
     "wasl": 3,
     "sard": 1,
-    "link": "none"
+    "kind": "cumulative"
    },
    "plan": [
     {
@@ -2062,7 +2030,123 @@
    "locate": []
   },
   {
-   "name": "deep-link",
+   "name": "linked-kind",
+   "units": [
+    {
+     "id": "1",
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "id": "2",
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "id": "3",
+     "start": 9000,
+     "end": 15000
+    }
+   ],
+   "options": {
+    "talqin": 3,
+    "wasl": 3,
+    "sard": 1,
+    "kind": "linked"
+   },
+   "plan": [
+    {
+     "kind": "talqin",
+     "from": 0,
+     "to": 0,
+     "reps": 3,
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "kind": "talqin",
+     "from": 1,
+     "to": 1,
+     "reps": 3,
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "kind": "wasl",
+     "from": 0,
+     "to": 1,
+     "reps": 3,
+     "start": 0,
+     "end": 9000
+    },
+    {
+     "kind": "talqin",
+     "from": 2,
+     "to": 2,
+     "reps": 3,
+     "start": 9000,
+     "end": 15000
+    },
+    {
+     "kind": "wasl",
+     "from": 0,
+     "to": 2,
+     "reps": 3,
+     "start": 0,
+     "end": 15000
+    },
+    {
+     "kind": "sard",
+     "from": 0,
+     "to": 2,
+     "reps": 1,
+     "start": 0,
+     "end": 15000
+    }
+   ],
+   "totalMs": 264000,
+   "remaining": [
+    {
+     "step": 0,
+     "rep": 0,
+     "ms": 264000
+    },
+    {
+     "step": 2,
+     "rep": 1,
+     "ms": 192000
+    }
+   ],
+   "events": [
+    "start",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume"
+   ],
+   "actions": [
+    "play:0/0@0-4000",
+    "wait:4000",
+    "play:0/1@0-4000",
+    "wait:4000",
+    "play:0/2@0-4000",
+    "wait:4000",
+    "play:1/0@4000-9000",
+    "wait:5000",
+    "play:1/1@4000-9000",
+    "wait:5000",
+    "play:1/2@4000-9000"
+   ],
+   "locate": []
+  },
+  {
+   "name": "deep-kind",
    "units": [
     {
      "id": "1",
@@ -2089,7 +2173,7 @@
     "talqin": 3,
     "wasl": 3,
     "sard": 1,
-    "link": "deep"
+    "kind": "deep"
    },
    "plan": [
     {
@@ -2248,7 +2332,7 @@
    "locate": []
   },
   {
-   "name": "deep-link-no-wasl",
+   "name": "deep-kind-no-wasl",
    "units": [
     {
      "id": "1",
@@ -2270,7 +2354,7 @@
     "talqin": 2,
     "wasl": 0,
     "sard": 1,
-    "link": "deep"
+    "kind": "deep"
    },
    "plan": [
     {
@@ -2335,7 +2419,7 @@
    "locate": []
   },
   {
-   "name": "deep-link-listen",
+   "name": "deep-kind-listen",
    "units": [
     {
      "id": "1",
@@ -2357,7 +2441,7 @@
     "talqin": 1,
     "wasl": 1,
     "sard": 0,
-    "link": "deep",
+    "kind": "deep",
     "mode": "listen"
    },
    "plan": [
@@ -2513,7 +2597,7 @@
     "talqin": 3,
     "wasl": 2,
     "sard": 2,
-    "link": "cumulative",
+    "kind": "linked",
     "gap": 1,
     "speed": 1
    },

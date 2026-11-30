@@ -26,8 +26,8 @@ namespace Tikrar
         public int Wasl = 5;
         /// <summary>Hearings of the whole passage.</summary>
         public int Sard = 3;
-        /// <summary>"none" (each unit alone, no joining), "previous" (join to the unit before only), "cumulative" (join from the first unit) or "deep" (join every way back, nearest first).</summary>
-        public string Link = "cumulative";
+        /// <summary>The kind of repetition: "plain" (each unit alone, nothing joined, no final recital), "cumulative" (each unit alone, then the whole), "linked" (each unit, then joined from the first unit) or "deep" (each unit, then joined every way back, nearest first).</summary>
+        public string Kind = "linked";
         /// <summary>"repeat" (the learner recites after each hearing) or "listen".</summary>
         public string Mode = "repeat";
         /// <summary>The pause after a hearing, as a multiple of its length; ignored when ManualGap.</summary>
@@ -42,7 +42,7 @@ namespace Tikrar
             return new Options
             {
                 Talqin = Math.Max(0, Talqin), Wasl = Math.Max(0, Wasl), Sard = Math.Max(0, Sard),
-                Link = Link == "none" || Link == "previous" || Link == "deep" ? Link : "cumulative",
+                Kind = Kind == "plain" || Kind == "cumulative" || Kind == "deep" ? Kind : "linked",
                 Mode = Mode == "listen" ? "listen" : "repeat",
                 Gap = !double.IsNaN(Gap) && !double.IsInfinity(Gap) && Gap >= 0 ? Gap : 1,
                 ManualGap = ManualGap,
@@ -79,7 +79,7 @@ namespace Tikrar
 
     public static class Engine
     {
-        public const string Version = "1.2.0";
+        public const string Version = "2.0.0";
 
         static long Half(double x) { return (long)Math.Floor(x + 0.5); }
 
@@ -105,18 +105,15 @@ namespace Tikrar
             for (int i = 0; i < units.Count; i++)
             {
                 if (o.Talqin > 0) steps.Add(new Step("talqin", i, i, o.Talqin, units[i].Start, units[i].End));
-                if (i > 0 && o.Wasl > 0 && o.Link != "none")
+                if (i > 0 && o.Wasl > 0)
                 {
-                    if (o.Link == "deep")
+                    if (o.Kind == "linked")
+                        steps.Add(new Step("wasl", 0, i, o.Wasl, units[0].Start, units[i].End));
+                    else if (o.Kind == "deep")
                         for (int f = i - 1; f >= 0; f--) steps.Add(new Step("wasl", f, i, o.Wasl, units[f].Start, units[i].End));
-                    else
-                    {
-                        int from = o.Link == "cumulative" ? 0 : i - 1;
-                        steps.Add(new Step("wasl", from, i, o.Wasl, units[from].Start, units[i].End));
-                    }
                 }
             }
-            if (units.Count > 1 && o.Sard > 0) steps.Add(new Step("sard", 0, units.Count - 1, o.Sard, units[0].Start, units[units.Count - 1].End));
+            if (units.Count > 1 && o.Sard > 0 && o.Kind != "plain") steps.Add(new Step("sard", 0, units.Count - 1, o.Sard, units[0].Start, units[units.Count - 1].End));
             return steps;
         }
 

@@ -1,4 +1,4 @@
-# Tikrar — specification, version 1
+# Tikrar — specification, version 2
 
 *التكرار الدائري المتقاطع — circular cross repetition.* The method is by Ahmad Shams
 ([community.itqan.dev/d/432](https://community.itqan.dev/d/432)). This document is the single definition of the component;
@@ -14,7 +14,7 @@ The component has no user interface, plays no audio and holds no clock. It answe
 
 The learner does not memorise ayahs apart and join them at the end. Each new unit is heard alone (**talqin**, تلقين), then at
 once joined to what came before (**wasl**, وصل), and at the end the whole passage is recited (**sard**, سرد). With three
-units and cumulative joining:
+units and the `linked` kind:
 
 ```
 unit 1 alone ×T
@@ -22,6 +22,18 @@ unit 2 alone ×T, then units 1–2 ×W
 unit 3 alone ×T, then units 1–3 ×W
 units 1–3 ×S
 ```
+
+**The four kinds of repetition** (`kind`), in the order Ahmad Shams set, shown here for three units (each step heard its
+number of times):
+
+| `kind` | Arabic name | Steps |
+| --- | --- | --- |
+| `plain` | تكرار اعتيادي | 1 · 2 · 3 (each unit alone, nothing after) |
+| `cumulative` | تكرار تراكمي | 1 · 2 · 3 · 1–3 (each unit alone, then the whole) |
+| `linked` | تكرار بالوصل | 1 · 2 · 1–2 · 3 · 1–3 · 1–3 (joined from the first unit, then the whole) |
+| `deep` | تكرار عميق | 1 · 2 · 1–2 · 3 · 2–3 · 1–3 · 1–3 (joined every way back, nearest first, then the whole) |
+
+The final whole (`sard`) is heard in every kind but `plain`, and can be turned off with `sard = 0`.
 
 ## 2. Input
 
@@ -42,12 +54,12 @@ allowed. What a unit *is* belongs to the app, so any level of timing works:
 | `talqin` | integer ≥ 0 | 5 | hearings of each new unit alone |
 | `wasl` | integer ≥ 0 | 5 | hearings of the joining step |
 | `sard` | integer ≥ 0 | 3 | hearings of the whole passage at the end |
-| `link` | `none`, `previous`, `cumulative`, `deep` | `cumulative` | the four kinds of repetition, in this order: **none** (تكرار عادي): each unit alone, no joining; **previous**: joined to the unit before only; **cumulative** (تكرار تراكمي): joined from the first unit; **deep** (تكرار عميق): every way back, the unit before first, then two before, … up to the first unit |
+| `kind` | `plain`, `cumulative`, `linked`, `deep` | `linked` | the kind of repetition (section 1): اعتيادي، تراكمي، بالوصل، عميق |
 | `mode` | `repeat`, `listen` | `repeat` | the learner recites after each hearing, or only listens |
 | `gap` | number ≥ 0, or `manual` | 1 | the pause after a hearing as a multiple of its heard length; `manual` = until the learner asks to go on |
 | `speed` | number > 0 | 1 | playback rate |
 
-Normalisation: a negative count becomes 0; a count with a fraction is rounded down; an unknown `link` or `mode`, a negative
+Normalisation: a negative count becomes 0; a count with a fraction is rounded down; an unknown `kind` or `mode`, a negative
 or non-finite `gap`, a non-positive or non-finite `speed`, and (in untyped languages) a value that is not a number, fall
 back to the default. In typed implementations `gap = manual` is the separate flag `manualGap`.
 
@@ -57,10 +69,10 @@ back to the default. In typed implementations `gap = manual` is the separate fla
 steps = []
 for i in 0 .. units.length-1:
     if talqin > 0:           steps += step(talqin, i, i, talqin)
-    if i > 0 and wasl > 0 and link != none:
-        if link == deep:     for f in i-1 down to 0: steps += step(wasl, f, i, wasl)
-        else:                steps += step(wasl, link == cumulative ? 0 : i-1, i, wasl)
-if units.length > 1 and sard > 0:
+    if i > 0 and wasl > 0:
+        if kind == linked:   steps += step(wasl, 0, i, wasl)
+        if kind == deep:     for f in i-1 down to 0: steps += step(wasl, f, i, wasl)
+if units.length > 1 and sard > 0 and kind != plain:
                              steps += step(sard, 0, units.length-1, sard)
 
 step(kind, from, to, reps) = { kind, from, to, reps, start: units[from].start, end: units[to].end }
@@ -152,6 +164,10 @@ The number is `major.minor.patch`. A change in the plan, the durations or the se
 version and a new vectors file. A new option value is a minor version: the vectors file gains cases and every earlier case
 stays as it was.
 
+- **2.0.0** — the option `link` is replaced by `kind`, with the four kinds of repetition as Ahmad Shams named and ordered
+  them: `plain` (اعتيادي), `cumulative` (تراكمي: each unit alone, then the whole; **not** the 1.x meaning), `linked`
+  (بالوصل: the 1.x `cumulative`, still the default) and `deep` (عميق). Joining to the unit before only (1.x `previous`) is
+  gone. New vectors.
 - **1.2.0** — `link = none` (التكرار العادي): each unit alone, then the whole; no joining. The kinds of repetition are
   listed in the order Ahmad Shams set: none, previous, cumulative, deep.
 - **1.1.0** — `link = deep` (التكرار العميق, Ahmad Shams): after each new unit, joins of growing length back to the first

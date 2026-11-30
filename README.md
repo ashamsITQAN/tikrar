@@ -72,7 +72,7 @@ import { groupUnits, plan, totalMs, Session, locate } from "./tikrar.js";
 // تزمين الآيات بالميلي ثانية من تطبيقك (هنا ثلاث آيات)
 const ayahs = [ { id: "2:1", start: 0, end: 4000 }, { id: "2:2", start: 4000, end: 9000 }, { id: "2:3", start: 9000, end: 15000 } ];
 const units = groupUnits(ayahs, 1);                       // آية آية؛ 2 = آيتين آيتين
-const options = { talqin: 5, wasl: 5, sard: 3, link: "cumulative", mode: "repeat", gap: 1, speed: 1 };
+const options = { talqin: 5, wasl: 5, sard: 3, kind: "linked", mode: "repeat", gap: 1, speed: 1 };
 
 const steps = plan(units, options);                       // الخطة لعرضها على المتعلّم
 const minutes = Math.round(totalMs(steps, options) / 60000);
@@ -127,7 +127,7 @@ AVPlayer على iOS، أو استطلاع الموضع في Media3/ExoPlayer ع�
 | `talqin` | عدد ≥ ٠ | ٥ | مرات سماع المقطع الجديد وحده |
 | `wasl` | عدد ≥ ٠ | ٥ | مرات الوصل بما قبله |
 | `sard` | عدد ≥ ٠ | ٣ | مرات سرد المقطع كله في الختام |
-| `link` | `none` أو `previous` أو `cumulative` أو `deep` | `cumulative` | أقسام التكرار بهذا الترتيب: **عادي**: كل مقطع وحده بلا وصل؛ **بالمقطع السابق** فقط؛ **تراكمي**: من أول المقطع إلى الجديد؛ **عميق**: يوصل الجديد بما قبله خطوة خطوة إلى الوراء حتى أول المقطع (٣، ثم ٢–٣، ثم ١–٣) |
+| `kind` | `plain` أو `cumulative` أو `linked` أو `deep` | `linked` | نوع التكرار، بهذا الترتيب (مثال بثلاثة مقاطع): **اعتيادي** `plain`: ١، ٢، ٣ — كل مقطع وحده ثم التالي دون عودة؛ **تراكمي** `cumulative`: ١، ٢، ٣، ثم ١–٣ — كل مقطع وحده ثم جمع الكل؛ **بالوصل** `linked`: ١، ٢، ١–٢، ٣، ١–٣ — يوصل الجديد من أول المقطع؛ **عميق** `deep`: ١، ٢، ١–٢، ٣، ٢–٣، ١–٣ — يوصل الجديد بما قبله خطوة خطوة إلى أول المقطع. وفي كل نوع غير الاعتيادي يُسرد المقطع كله في الختام بعدد `sard` |
 | `mode` | `repeat` أو `listen` | `repeat` | أستمع ثم أردّد، أو أستمع فقط |
 | `gap` | عدد ≥ ٠ أو `manual` | ١ | مهلة الترديد بنسبة من طول ما سُمع، أو حتى يضغط المتعلّم |
 | `speed` | عدد > ٠ | ١ | سرعة التلاوة |

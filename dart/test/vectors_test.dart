@@ -25,12 +25,12 @@ void main() {
     } else if (key == 'UNITS') {
       units = val == '-' ? [] : val.split(',').map((u) => Unit(int.parse(u.split('-')[0]), int.parse(u.split('-')[1]))).toList();
     } else if (key == 'OPT') {
-      var talqin = 5, wasl = 5, sard = 3, link = 'cumulative', mode = 'repeat', manual = false;
+      var talqin = 5, wasl = 5, sard = 3, kind = 'linked', mode = 'repeat', manual = false;
       var gap = 1.0, speed = 1.0;
       if (val != '-') {
         for (final kv in val.split(' ')) {
           final k = kv.split('=')[0], v = kv.split('=')[1], n = double.tryParse(v);
-          if (k == 'link') link = v;
+          if (k == 'kind') kind = v;
           if (k == 'mode') mode = v;
           if (k == 'gap' && v == 'manual') manual = true;
           if (n == null) continue;
@@ -41,7 +41,7 @@ void main() {
           if (k == 'speed') speed = n;
         }
       }
-      opt = Options(talqin: talqin, wasl: wasl, sard: sard, link: link, mode: mode, gap: gap, manualGap: manual, speed: speed);
+      opt = Options(talqin: talqin, wasl: wasl, sard: sard, kind: kind, mode: mode, gap: gap, manualGap: manual, speed: speed);
       steps = plan(units, opt);
     } else if (key == 'PLAN') {
       check('plan', steps.isEmpty ? '-' : planText(steps), val);

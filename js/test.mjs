@@ -12,7 +12,7 @@ for (const raw of text.split("\n")) {
   else if (key === "UNITS") c.units = val === "-" ? [] : val.split(",").map((u, i) => { const [a, b] = u.split("-"); return { id: String(i), start: +a, end: +b }; });
   else if (key === "OPT") {
     c.opt = {};
-    if (val !== "-") for (const kv of val.split(" ")) { const [k, v] = kv.split("="); if (k === "link" || k === "mode") c.opt[k] = v; else if (k === "gap" && v === "manual") c.opt.gap = "manual"; else if (!Number.isNaN(Number(v))) c.opt[k] = Number(v); }
+    if (val !== "-") for (const kv of val.split(" ")) { const [k, v] = kv.split("="); if (k === "kind" || k === "mode") c.opt[k] = v; else if (k === "gap" && v === "manual") c.opt.gap = "manual"; else if (!Number.isNaN(Number(v))) c.opt[k] = Number(v); }
     c.steps = T.plan(c.units, c.opt);
   }
   else if (key === "PLAN") check("plan", T.planText(c.steps) || "-", val);

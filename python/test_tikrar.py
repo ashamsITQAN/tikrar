@@ -25,7 +25,7 @@ for raw in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
         if val != "-":
             for kv in val.split(" "):
                 k, v = kv.split("=")
-                if k in ("link", "mode"): o[k] = v
+                if k in ("kind", "mode"): o[k] = v
                 elif k == "gap" and v == "manual": o[k] = "manual"
                 elif num(v) is not None: o[k] = num(v)
         c["opt"] = o; c["steps"] = T.plan(c["units"], o)

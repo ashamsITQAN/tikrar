@@ -6,8 +6,8 @@
  *   plan(units, options)      which passages are heard, in what order and how many times;
  *   new Session(units, options)   what the player must do next (play a passage, wait, wait for the learner, stop).
  */
-export const VERSION = "1.2.0";
-export const DEFAULTS = Object.freeze({ talqin: 5, wasl: 5, sard: 3, link: "cumulative", mode: "repeat", gap: 1, speed: 1 });
+export const VERSION = "2.0.0";
+export const DEFAULTS = Object.freeze({ talqin: 5, wasl: 5, sard: 3, kind: "linked", mode: "repeat", gap: 1, speed: 1 });
 
 const count = (v, d) => (Number.isFinite(+v) && v !== null && v !== "" ? Math.max(0, Math.floor(+v)) : d);
 const half = (x) => Math.floor(x + 0.5);   // rounding to the nearest millisecond, halves upward, the same in every implementation
@@ -19,7 +19,7 @@ export function normalize(options = {}) {
   const gap = o.gap === "manual" ? "manual" : Number.isFinite(+o.gap) && o.gap !== null && o.gap !== "" && +o.gap >= 0 ? +o.gap : DEFAULTS.gap;
   return {
     talqin: count(o.talqin, DEFAULTS.talqin), wasl: count(o.wasl, DEFAULTS.wasl), sard: count(o.sard, DEFAULTS.sard),
-    link: ["none", "previous", "deep"].includes(o.link) ? o.link : "cumulative", mode: o.mode === "listen" ? "listen" : "repeat", gap, speed,
+    kind: ["plain", "cumulative", "deep"].includes(o.kind) ? o.kind : "linked", mode: o.mode === "listen" ? "listen" : "repeat", gap, speed,
   };
 }
 
@@ -39,12 +39,12 @@ export function plan(units, options) {
   const step = (kind, from, to, reps) => ({ kind, from, to, reps, start: units[from].start, end: units[to].end });
   for (let i = 0; i < units.length; i++) {
     if (o.talqin > 0) steps.push(step("talqin", i, i, o.talqin));                                    // the new unit alone
-    if (i > 0 && o.wasl > 0 && o.link !== "none") {   // joined to what came before (none: each unit alone): to the one before, from the first, or (deep) every way back
-      if (o.link === "deep") for (let f = i - 1; f >= 0; f--) steps.push(step("wasl", f, i, o.wasl));
-      else steps.push(step("wasl", o.link === "cumulative" ? 0 : i - 1, i, o.wasl));
+    if (i > 0 && o.wasl > 0) {   // joined to what came before: from the first unit (linked), or every way back (deep)
+      if (o.kind === "linked") steps.push(step("wasl", 0, i, o.wasl));
+      else if (o.kind === "deep") for (let f = i - 1; f >= 0; f--) steps.push(step("wasl", f, i, o.wasl));
     }
   }
-  if (units.length > 1 && o.sard > 0) steps.push(step("sard", 0, units.length - 1, o.sard));           // the whole passage
+  if (units.length > 1 && o.sard > 0 && o.kind !== "plain") steps.push(step("sard", 0, units.length - 1, o.sard));           // the whole passage
   return steps;
 }
 

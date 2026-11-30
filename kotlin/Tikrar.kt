@@ -10,7 +10,7 @@ package tikrar
 
 import kotlin.math.floor
 
-const val VERSION = "1.2.0"
+const val VERSION = "2.0.0"
 
 /** A stretch of the recitation to memorise: an ayah, several ayahs, a phrase, or a run of words. */
 data class TikrarUnit(val start: Long, val end: Long, val id: String = "")
@@ -18,8 +18,8 @@ data class TikrarUnit(val start: Long, val end: Long, val id: String = "")
 data class Options(
     /** Hearings of each new unit alone, of its joining to what came before, and of the whole passage. */
     val talqin: Int = 5, val wasl: Int = 5, val sard: Int = 3,
-    /** "none" (each unit alone, no joining), "previous" (join to the unit before only), "cumulative" (join from the first unit) or "deep" (join every way back, nearest first). */
-    val link: String = "cumulative",
+    /** The kind of repetition: "plain" (each unit alone, nothing joined, no final recital), "cumulative" (each unit alone, then the whole), "linked" (each unit, then joined from the first unit) or "deep" (each unit, then joined every way back, nearest first). */
+    val kind: String = "linked",
     /** "repeat" (the learner recites after each hearing) or "listen". */
     val mode: String = "repeat",
     /** The pause after a hearing, as a multiple of its length; ignored when manualGap. */
@@ -31,7 +31,7 @@ data class Options(
     /** Every field within its bounds. */
     fun normalized() = Options(
         maxOf(0, talqin), maxOf(0, wasl), maxOf(0, sard),
-        if (link == "none" || link == "previous" || link == "deep") link else "cumulative",
+        if (kind == "plain" || kind == "cumulative" || kind == "deep") kind else "linked",
         if (mode == "listen") "listen" else "repeat",
         if (gap.isFinite() && gap >= 0) gap else 1.0, manualGap,
         if (speed.isFinite() && speed > 0) speed else 1.0,
@@ -75,12 +75,12 @@ fun plan(units: List<TikrarUnit>, options: Options = Options()): List<Step> {
     fun step(kind: String, from: Int, to: Int, reps: Int) = Step(kind, from, to, reps, units[from].start, units[to].end)
     for (i in units.indices) {
         if (o.talqin > 0) steps.add(step("talqin", i, i, o.talqin))
-        if (i > 0 && o.wasl > 0 && o.link != "none") {
-            if (o.link == "deep") for (f in i - 1 downTo 0) steps.add(step("wasl", f, i, o.wasl))
-            else steps.add(step("wasl", if (o.link == "cumulative") 0 else i - 1, i, o.wasl))
+        if (i > 0 && o.wasl > 0) {
+            if (o.kind == "linked") steps.add(step("wasl", 0, i, o.wasl))
+            else if (o.kind == "deep") for (f in i - 1 downTo 0) steps.add(step("wasl", f, i, o.wasl))
         }
     }
-    if (units.size > 1 && o.sard > 0) steps.add(step("sard", 0, units.size - 1, o.sard))
+    if (units.size > 1 && o.sard > 0 && o.kind != "plain") steps.add(step("sard", 0, units.size - 1, o.sard))
     return steps
 }
 

@@ -1,7 +1,7 @@
 export declare const VERSION: string;
 export type Kind = "talqin" | "wasl" | "sard";
 export interface Unit { id?: string; start: number; end: number }
-export interface Options { talqin?: number; wasl?: number; sard?: number; link?: "none" | "previous" | "cumulative" | "deep"; mode?: "repeat" | "listen"; gap?: number | "manual"; speed?: number }
+export interface Options { talqin?: number; wasl?: number; sard?: number; kind?: "plain" | "cumulative" | "linked" | "deep"; mode?: "repeat" | "listen"; gap?: number | "manual"; speed?: number }
 export interface Step { kind: Kind; from: number; to: number; reps: number; start: number; end: number }
 export type Action =
   | { type: "play"; step: number; rep: number; start: number; end: number; rate: number }

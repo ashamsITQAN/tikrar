@@ -15,8 +15,8 @@ public struct TikrarUnit {
 public struct TikrarOptions {
     /// Hearings of each new unit alone, of its joining to what came before, and of the whole passage.
     public var talqin: Int, wasl: Int, sard: Int
-    /// "none" (each unit alone, no joining), "previous" (join to the unit before only), "cumulative" (join from the first unit) or "deep" (join every way back, nearest first).
-    public var link: String
+    /// The kind of repetition: "plain" (each unit alone, nothing joined, no final recital), "cumulative" (each unit alone, then the whole), "linked" (each unit, then joined from the first unit) or "deep" (each unit, then joined every way back, nearest first).
+    public var kind: String
     /// "repeat" (the learner recites after each hearing) or "listen".
     public var mode: String
     /// The pause after a hearing, as a multiple of its length; ignored when manualGap.
@@ -25,15 +25,15 @@ public struct TikrarOptions {
     public var manualGap: Bool
     public var speed: Double
 
-    public init(talqin: Int = 5, wasl: Int = 5, sard: Int = 3, link: String = "cumulative", mode: String = "repeat", gap: Double = 1, manualGap: Bool = false, speed: Double = 1) {
-        self.talqin = talqin; self.wasl = wasl; self.sard = sard; self.link = link; self.mode = mode; self.gap = gap; self.manualGap = manualGap; self.speed = speed
+    public init(talqin: Int = 5, wasl: Int = 5, sard: Int = 3, kind: String = "linked", mode: String = "repeat", gap: Double = 1, manualGap: Bool = false, speed: Double = 1) {
+        self.talqin = talqin; self.wasl = wasl; self.sard = sard; self.kind = kind; self.mode = mode; self.gap = gap; self.manualGap = manualGap; self.speed = speed
     }
 
     /// Every field within its bounds.
     public func normalized() -> TikrarOptions {
         return TikrarOptions(
             talqin: max(0, talqin), wasl: max(0, wasl), sard: max(0, sard),
-            link: link == "none" || link == "previous" || link == "deep" ? link : "cumulative", mode: mode == "listen" ? "listen" : "repeat",
+            kind: kind == "plain" || kind == "cumulative" || kind == "deep" ? kind : "linked", mode: mode == "listen" ? "listen" : "repeat",
             gap: gap.isFinite && gap >= 0 ? gap : 1, manualGap: manualGap, speed: speed.isFinite && speed > 0 ? speed : 1)
     }
 }
@@ -56,7 +56,7 @@ public enum TikrarAction: Equatable {
 }
 
 public enum Tikrar {
-    public static let version = "1.2.0"
+    public static let version = "2.0.0"
 
     static func half(_ x: Double) -> Int { return Int((x + 0.5).rounded(.down)) }
 
@@ -83,12 +83,12 @@ public enum Tikrar {
         }
         for i in 0..<units.count {
             if o.talqin > 0 { steps.append(step("talqin", i, i, o.talqin)) }
-            if i > 0 && o.wasl > 0 && o.link != "none" {
-                if o.link == "deep" { for f in stride(from: i - 1, through: 0, by: -1) { steps.append(step("wasl", f, i, o.wasl)) } }
-                else { steps.append(step("wasl", o.link == "cumulative" ? 0 : i - 1, i, o.wasl)) }
+            if i > 0 && o.wasl > 0 {
+                if o.kind == "linked" { steps.append(step("wasl", 0, i, o.wasl)) }
+                else if o.kind == "deep" { for f in stride(from: i - 1, through: 0, by: -1) { steps.append(step("wasl", f, i, o.wasl)) } }
             }
         }
-        if units.count > 1 && o.sard > 0 { steps.append(step("sard", 0, units.count - 1, o.sard)) }
+        if units.count > 1 && o.sard > 0 && o.kind != "plain" { steps.append(step("sard", 0, units.count - 1, o.sard)) }
         return steps
     }
 

@@ -34,7 +34,7 @@ static class Program
                 if (val != "-") foreach (string kv in val.Split(' '))
                 {
                     string k = kv.Split('=')[0], v = kv.Split('=')[1];
-                    if (k == "link") opt.Link = v;
+                    if (k == "kind") opt.Kind = v;
                     if (k == "mode") opt.Mode = v;
                     if (k == "gap" && v == "manual") opt.ManualGap = true;
                     double n;

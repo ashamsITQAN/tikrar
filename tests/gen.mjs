@@ -10,7 +10,7 @@ const loop = (n) => Array.from({ length: n }, () => ["ended", "resume"]).flat();
 
 const cases = [
   ["defaults-three-units", U(4000, 9000, 15000), {}, ["start", ...loop(40)], [[0, 0], [1, 2], [4, 0]], [0, 3999, 4000, 14999, 15000, -5]],
-  ["previous-link", U(4000, 9000, 15000, 21000), { talqin: 2, wasl: 2, sard: 1, link: "previous" }, ["start", ...loop(20)], [[0, 0], [3, 1]], [20999, 21000]],
+  ["plain-kind", U(4000, 9000, 15000, 21000), { talqin: 2, wasl: 2, sard: 1, kind: "plain" }, ["start", ...loop(20)], [[0, 0], [3, 1]], [20999, 21000]],
   ["single-unit", U(7000), { talqin: 3, wasl: 4, sard: 2 }, ["start", ...loop(5)], [[0, 0], [0, 2]], [0, 7000]],
   ["single-unit-no-talqin", U(7000), { talqin: 0 }, ["start", "ended", "resume", "next"], [[0, 0]], []],
   ["no-units", [], {}, ["start", "ended", "resume"], [[0, 0]], [0]],
@@ -26,12 +26,13 @@ const cases = [
   ["units-with-silence-between", gapped, { talqin: 1, wasl: 1, sard: 1 }, ["start", ...loop(9)], [[0, 0], [6, 0]], [0, 499, 500, 4099, 4100, 4200, 4300, 12399, 19999, 20000]],
   ["controls", U(4000, 9000, 15000), { talqin: 2, wasl: 2, sard: 2 }, ["next", "start", "next", "next", "previous", "restart", "ended", "next", "ended", "restart", "goto:99", "next", "goto:-4", "previous", "goto:3", "ended", "resume", "ended", "resume", "ended"], [[0, 0]], []],
   ["controls-after-done", U(2000, 4000), { talqin: 1, wasl: 0, sard: 0, mode: "listen" }, ["start", "ended", "ended", "ended", "next", "previous", "restart", "goto:0", "start", "ended"], [[0, 0]], []],
-  ["bad-options-fall-back", U(4000, 9000), { talqin: -3, wasl: "x", sard: 2.9, link: "sideways", mode: "sing", gap: -1, speed: 0 }, ["start", ...loop(3)], [[0, 0]], []],
-  ["no-link", U(4000, 9000, 15000), { talqin: 3, wasl: 3, sard: 1, link: "none" }, ["start", ...loop(5)], [[0, 0], [2, 1]], []],
-  ["deep-link", U(4000, 9000, 15000, 21000), { talqin: 3, wasl: 3, sard: 1, link: "deep" }, ["start", ...loop(10)], [[0, 0], [4, 0], [9, 2]], []],
-  ["deep-link-no-wasl", U(4000, 9000, 15000), { talqin: 2, wasl: 0, sard: 1, link: "deep" }, ["start", ...loop(3)], [[0, 0]], []],
-  ["deep-link-listen", U(3000, 6000, 9000), { talqin: 1, wasl: 1, sard: 0, link: "deep", mode: "listen" }, ["start", "ended", "ended", "ended", "ended", "ended", "ended", "ended"], [[0, 0], [3, 0]], []],
-  ["long-passage", U(...Array.from({ length: 12 }, (_, i) => (i + 1) * 5000 + i * 137)), { talqin: 3, wasl: 2, sard: 2, link: "cumulative", gap: 1, speed: 1 }, ["start", ...loop(8), "goto:20", ...loop(3), "next", "ended"], [[0, 0], [10, 1], [22, 0], [23, 1]], [61000]],
+  ["bad-options-fall-back", U(4000, 9000), { talqin: -3, wasl: "x", sard: 2.9, kind: "sideways", mode: "sing", gap: -1, speed: 0 }, ["start", ...loop(3)], [[0, 0]], []],
+  ["cumulative-kind", U(4000, 9000, 15000), { talqin: 3, wasl: 3, sard: 1, kind: "cumulative" }, ["start", ...loop(5)], [[0, 0], [2, 1]], []],
+  ["linked-kind", U(4000, 9000, 15000), { talqin: 3, wasl: 3, sard: 1, kind: "linked" }, ["start", ...loop(5)], [[0, 0], [2, 1]], []],
+  ["deep-kind", U(4000, 9000, 15000, 21000), { talqin: 3, wasl: 3, sard: 1, kind: "deep" }, ["start", ...loop(10)], [[0, 0], [4, 0], [9, 2]], []],
+  ["deep-kind-no-wasl", U(4000, 9000, 15000), { talqin: 2, wasl: 0, sard: 1, kind: "deep" }, ["start", ...loop(3)], [[0, 0]], []],
+  ["deep-kind-listen", U(3000, 6000, 9000), { talqin: 1, wasl: 1, sard: 0, kind: "deep", mode: "listen" }, ["start", "ended", "ended", "ended", "ended", "ended", "ended", "ended"], [[0, 0], [3, 0]], []],
+  ["long-passage", U(...Array.from({ length: 12 }, (_, i) => (i + 1) * 5000 + i * 137)), { talqin: 3, wasl: 2, sard: 2, kind: "linked", gap: 1, speed: 1 }, ["start", ...loop(8), "goto:20", ...loop(3), "next", "ended"], [[0, 0], [10, 1], [22, 0], [23, 1]], [61000]],
 ];
 
 const optText = (o) => Object.keys(o).length ? Object.entries(o).map(([k, v]) => `${k}=${v}`).join(" ") : "-";

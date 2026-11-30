@@ -22,16 +22,16 @@ fun main(args: Array<String>) {
             "CASE" -> { name = v; cases++ }
             "UNITS" -> units = if (v == "-") listOf() else v.split(",").map { TikrarUnit(it.split("-")[0].toLong(), it.split("-")[1].toLong()) }
             "OPT" -> {
-                var talqin = 5; var wasl = 5; var sard = 3; var link = "cumulative"; var mode = "repeat"; var manual = false; var gap = 1.0; var speed = 1.0
+                var talqin = 5; var wasl = 5; var sard = 3; var kind = "linked"; var mode = "repeat"; var manual = false; var gap = 1.0; var speed = 1.0
                 if (v != "-") for (kv in v.split(" ")) {
                     val k = kv.split("=")[0]; val x = kv.split("=")[1]; val n = x.toDoubleOrNull()
-                    if (k == "link") link = x
+                    if (k == "kind") kind = x
                     if (k == "mode") mode = x
                     if (k == "gap" && x == "manual") manual = true
                     if (n == null) continue
                     when (k) { "talqin" -> talqin = floor(n).toInt(); "wasl" -> wasl = floor(n).toInt(); "sard" -> sard = floor(n).toInt(); "gap" -> gap = n; "speed" -> speed = n }
                 }
-                opt = Options(talqin, wasl, sard, link, mode, gap, manual, speed)
+                opt = Options(talqin, wasl, sard, kind, mode, gap, manual, speed)
                 steps = plan(units, opt)
             }
             "PLAN" -> check("plan", if (steps.isEmpty()) "-" else planText(steps), v)
