@@ -5,7 +5,7 @@
 /// what the player must do next. Times are whole milliseconds. Works in Flutter and in plain Dart.
 library tikrar;
 
-const String version = '1.1.0';
+const String version = '1.2.0';
 
 /// A stretch of the recitation to memorise: an ayah, several ayahs, a phrase, or a run of words.
 class Unit {
@@ -18,7 +18,7 @@ class Options {
   /// Hearings of each new unit alone, of its joining to what came before, and of the whole passage.
   final int talqin, wasl, sard;
 
-  /// 'cumulative' (join from the first unit), 'previous' (join to the unit before only) or 'deep' (join every way back, nearest first).
+  /// 'none' (each unit alone, no joining), 'previous' (join to the unit before only), 'cumulative' (join from the first unit) or 'deep' (join every way back, nearest first).
   final String link;
 
   /// 'repeat' (the learner recites after each hearing) or 'listen'.
@@ -37,7 +37,7 @@ class Options {
       talqin: talqin < 0 ? 0 : talqin,
       wasl: wasl < 0 ? 0 : wasl,
       sard: sard < 0 ? 0 : sard,
-      link: link == 'previous' || link == 'deep' ? link : 'cumulative',
+      link: link == 'none' || link == 'previous' || link == 'deep' ? link : 'cumulative',
       mode: mode == 'listen' ? 'listen' : 'repeat',
       gap: gap.isFinite && gap >= 0 ? gap : 1,
       manualGap: manualGap,
@@ -80,7 +80,7 @@ List<Step> plan(List<Unit> units, [Options options = const Options()]) {
   Step step(String kind, int from, int to, int reps) => Step(kind, from, to, reps, units[from].start, units[to].end);
   for (var i = 0; i < units.length; i++) {
     if (o.talqin > 0) steps.add(step('talqin', i, i, o.talqin));
-    if (i > 0 && o.wasl > 0) {
+    if (i > 0 && o.wasl > 0 && o.link != 'none') {
       if (o.link == 'deep') {
         for (var f = i - 1; f >= 0; f--) steps.add(step('wasl', f, i, o.wasl));
       } else {

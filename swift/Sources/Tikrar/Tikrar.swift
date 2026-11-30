@@ -15,7 +15,7 @@ public struct TikrarUnit {
 public struct TikrarOptions {
     /// Hearings of each new unit alone, of its joining to what came before, and of the whole passage.
     public var talqin: Int, wasl: Int, sard: Int
-    /// "cumulative" (join from the first unit), "previous" (join to the unit before only) or "deep" (join every way back, nearest first).
+    /// "none" (each unit alone, no joining), "previous" (join to the unit before only), "cumulative" (join from the first unit) or "deep" (join every way back, nearest first).
     public var link: String
     /// "repeat" (the learner recites after each hearing) or "listen".
     public var mode: String
@@ -33,7 +33,7 @@ public struct TikrarOptions {
     public func normalized() -> TikrarOptions {
         return TikrarOptions(
             talqin: max(0, talqin), wasl: max(0, wasl), sard: max(0, sard),
-            link: link == "previous" || link == "deep" ? link : "cumulative", mode: mode == "listen" ? "listen" : "repeat",
+            link: link == "none" || link == "previous" || link == "deep" ? link : "cumulative", mode: mode == "listen" ? "listen" : "repeat",
             gap: gap.isFinite && gap >= 0 ? gap : 1, manualGap: manualGap, speed: speed.isFinite && speed > 0 ? speed : 1)
     }
 }
@@ -56,7 +56,7 @@ public enum TikrarAction: Equatable {
 }
 
 public enum Tikrar {
-    public static let version = "1.1.0"
+    public static let version = "1.2.0"
 
     static func half(_ x: Double) -> Int { return Int((x + 0.5).rounded(.down)) }
 
@@ -83,7 +83,7 @@ public enum Tikrar {
         }
         for i in 0..<units.count {
             if o.talqin > 0 { steps.append(step("talqin", i, i, o.talqin)) }
-            if i > 0 && o.wasl > 0 {
+            if i > 0 && o.wasl > 0 && o.link != "none" {
                 if o.link == "deep" { for f in stride(from: i - 1, through: 0, by: -1) { steps.append(step("wasl", f, i, o.wasl)) } }
                 else { steps.append(step("wasl", o.link == "cumulative" ? 0 : i - 1, i, o.wasl)) }
             }

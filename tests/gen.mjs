@@ -27,6 +27,7 @@ const cases = [
   ["controls", U(4000, 9000, 15000), { talqin: 2, wasl: 2, sard: 2 }, ["next", "start", "next", "next", "previous", "restart", "ended", "next", "ended", "restart", "goto:99", "next", "goto:-4", "previous", "goto:3", "ended", "resume", "ended", "resume", "ended"], [[0, 0]], []],
   ["controls-after-done", U(2000, 4000), { talqin: 1, wasl: 0, sard: 0, mode: "listen" }, ["start", "ended", "ended", "ended", "next", "previous", "restart", "goto:0", "start", "ended"], [[0, 0]], []],
   ["bad-options-fall-back", U(4000, 9000), { talqin: -3, wasl: "x", sard: 2.9, link: "sideways", mode: "sing", gap: -1, speed: 0 }, ["start", ...loop(3)], [[0, 0]], []],
+  ["no-link", U(4000, 9000, 15000), { talqin: 3, wasl: 3, sard: 1, link: "none" }, ["start", ...loop(5)], [[0, 0], [2, 1]], []],
   ["deep-link", U(4000, 9000, 15000, 21000), { talqin: 3, wasl: 3, sard: 1, link: "deep" }, ["start", ...loop(10)], [[0, 0], [4, 0], [9, 2]], []],
   ["deep-link-no-wasl", U(4000, 9000, 15000), { talqin: 2, wasl: 0, sard: 1, link: "deep" }, ["start", ...loop(3)], [[0, 0]], []],
   ["deep-link-listen", U(3000, 6000, 9000), { talqin: 1, wasl: 1, sard: 0, link: "deep", mode: "listen" }, ["start", "ended", "ended", "ended", "ended", "ended", "ended", "ended"], [[0, 0], [3, 0]], []],

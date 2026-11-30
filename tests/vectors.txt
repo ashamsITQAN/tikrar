@@ -198,6 +198,17 @@ ACTIONS play:0/0@0-9000|wait:9000|play:0/1@0-9000|wait:9000|play:0/2@0-9000|wait
 LOCATE -
 END
 
+CASE no-link
+UNITS 0-4000,4000-9000,9000-15000
+OPT talqin=3 wasl=3 sard=1 link=none
+PLAN talqin:0-0x3@0-4000;talqin:1-1x3@4000-9000;talqin:2-2x3@9000-15000;sard:0-2x1@0-15000
+TOTAL 120000
+REMAIN 0/0=120000,2/1=54000
+EVENTS start,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume
+ACTIONS play:0/0@0-4000|wait:4000|play:0/1@0-4000|wait:4000|play:0/2@0-4000|wait:4000|play:1/0@4000-9000|wait:5000|play:1/1@4000-9000|wait:5000|play:1/2@4000-9000
+LOCATE -
+END
+
 CASE deep-link
 UNITS 0-4000,4000-9000,9000-15000,15000-21000
 OPT talqin=3 wasl=3 sard=1 link=deep

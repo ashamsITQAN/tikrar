@@ -26,7 +26,7 @@ namespace Tikrar
         public int Wasl = 5;
         /// <summary>Hearings of the whole passage.</summary>
         public int Sard = 3;
-        /// <summary>"cumulative" (join from the first unit), "previous" (join to the unit before only) or "deep" (join every way back, nearest first).</summary>
+        /// <summary>"none" (each unit alone, no joining), "previous" (join to the unit before only), "cumulative" (join from the first unit) or "deep" (join every way back, nearest first).</summary>
         public string Link = "cumulative";
         /// <summary>"repeat" (the learner recites after each hearing) or "listen".</summary>
         public string Mode = "repeat";
@@ -42,7 +42,7 @@ namespace Tikrar
             return new Options
             {
                 Talqin = Math.Max(0, Talqin), Wasl = Math.Max(0, Wasl), Sard = Math.Max(0, Sard),
-                Link = Link == "previous" || Link == "deep" ? Link : "cumulative",
+                Link = Link == "none" || Link == "previous" || Link == "deep" ? Link : "cumulative",
                 Mode = Mode == "listen" ? "listen" : "repeat",
                 Gap = !double.IsNaN(Gap) && !double.IsInfinity(Gap) && Gap >= 0 ? Gap : 1,
                 ManualGap = ManualGap,
@@ -79,7 +79,7 @@ namespace Tikrar
 
     public static class Engine
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
 
         static long Half(double x) { return (long)Math.Floor(x + 0.5); }
 
@@ -105,7 +105,7 @@ namespace Tikrar
             for (int i = 0; i < units.Count; i++)
             {
                 if (o.Talqin > 0) steps.Add(new Step("talqin", i, i, o.Talqin, units[i].Start, units[i].End));
-                if (i > 0 && o.Wasl > 0)
+                if (i > 0 && o.Wasl > 0 && o.Link != "none")
                 {
                     if (o.Link == "deep")
                         for (int f = i - 1; f >= 0; f--) steps.Add(new Step("wasl", f, i, o.Wasl, units[f].Start, units[i].End));
