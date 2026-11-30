@@ -198,6 +198,39 @@ ACTIONS play:0/0@0-9000|wait:9000|play:0/1@0-9000|wait:9000|play:0/2@0-9000|wait
 LOCATE -
 END
 
+CASE deep-link
+UNITS 0-4000,4000-9000,9000-15000,15000-21000
+OPT talqin=3 wasl=3 sard=1 link=deep
+PLAN talqin:0-0x3@0-4000;talqin:1-1x3@4000-9000;wasl:0-1x3@0-9000;talqin:2-2x3@9000-15000;wasl:1-2x3@4000-15000;wasl:0-2x3@0-15000;talqin:3-3x3@15000-21000;wasl:2-3x3@9000-21000;wasl:1-3x3@4000-21000;wasl:0-3x3@0-21000;sard:0-3x1@0-21000
+TOTAL 678000
+REMAIN 0/0=678000,4/0=534000,9/2=84000
+EVENTS start,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume
+ACTIONS play:0/0@0-4000|wait:4000|play:0/1@0-4000|wait:4000|play:0/2@0-4000|wait:4000|play:1/0@4000-9000|wait:5000|play:1/1@4000-9000|wait:5000|play:1/2@4000-9000|wait:5000|play:2/0@0-9000|wait:9000|play:2/1@0-9000|wait:9000|play:2/2@0-9000|wait:9000|play:3/0@9000-15000|wait:6000|play:3/1@9000-15000
+LOCATE -
+END
+
+CASE deep-link-no-wasl
+UNITS 0-4000,4000-9000,9000-15000
+OPT talqin=2 wasl=0 sard=1 link=deep
+PLAN talqin:0-0x2@0-4000;talqin:1-1x2@4000-9000;talqin:2-2x2@9000-15000;sard:0-2x1@0-15000
+TOTAL 90000
+REMAIN 0/0=90000
+EVENTS start,ended,resume,ended,resume,ended,resume
+ACTIONS play:0/0@0-4000|wait:4000|play:0/1@0-4000|wait:4000|play:1/0@4000-9000|wait:5000|play:1/1@4000-9000
+LOCATE -
+END
+
+CASE deep-link-listen
+UNITS 0-3000,3000-6000,6000-9000
+OPT talqin=1 wasl=1 sard=0 link=deep mode=listen
+PLAN talqin:0-0x1@0-3000;talqin:1-1x1@3000-6000;wasl:0-1x1@0-6000;talqin:2-2x1@6000-9000;wasl:1-2x1@3000-9000;wasl:0-2x1@0-9000
+TOTAL 30000
+REMAIN 0/0=30000,3/0=18000
+EVENTS start,ended,ended,ended,ended,ended,ended,ended
+ACTIONS play:0/0@0-3000|play:1/0@3000-6000|play:2/0@0-6000|play:3/0@6000-9000|play:4/0@3000-9000|play:5/0@0-9000|done|done
+LOCATE -
+END
+
 CASE long-passage
 UNITS 0-5000,5000-10137,10137-15274,15274-20411,20411-25548,25548-30685,30685-35822,35822-40959,40959-46096,46096-51233,51233-56370,56370-61507
 OPT talqin=3 wasl=2 sard=2 link=cumulative gap=1 speed=1

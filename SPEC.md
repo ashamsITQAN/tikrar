@@ -42,7 +42,7 @@ allowed. What a unit *is* belongs to the app, so any level of timing works:
 | `talqin` | integer ≥ 0 | 5 | hearings of each new unit alone |
 | `wasl` | integer ≥ 0 | 5 | hearings of the joining step |
 | `sard` | integer ≥ 0 | 3 | hearings of the whole passage at the end |
-| `link` | `cumulative`, `previous` | `cumulative` | join from the first unit, or to the unit before only |
+| `link` | `cumulative`, `previous`, `deep` | `cumulative` | join from the first unit; or to the unit before only; or **deep** (تكرار عميق): every way back, the unit before first, then two before, … up to the first unit |
 | `mode` | `repeat`, `listen` | `repeat` | the learner recites after each hearing, or only listens |
 | `gap` | number ≥ 0, or `manual` | 1 | the pause after a hearing as a multiple of its heard length; `manual` = until the learner asks to go on |
 | `speed` | number > 0 | 1 | playback rate |
@@ -57,7 +57,9 @@ back to the default. In typed implementations `gap = manual` is the separate fla
 steps = []
 for i in 0 .. units.length-1:
     if talqin > 0:           steps += step(talqin, i, i, talqin)
-    if i > 0 and wasl > 0:   steps += step(wasl, link == cumulative ? 0 : i-1, i, wasl)
+    if i > 0 and wasl > 0:
+        if link == deep:     for f in i-1 down to 0: steps += step(wasl, f, i, wasl)
+        else:                steps += step(wasl, link == cumulative ? 0 : i-1, i, wasl)
 if units.length > 1 and sard > 0:
                              steps += step(sard, 0, units.length-1, sard)
 
@@ -147,4 +149,10 @@ An implementation conforms when every line of every case is reproduced exactly.
 ## 8. Versions
 
 The number is `major.minor.patch`. A change in the plan, the durations or the session for the same input is a new major
-version and a new vectors file.
+version and a new vectors file. A new option value is a minor version: the vectors file gains cases and every earlier case
+stays as it was.
+
+- **1.1.0** — `link = deep` (التكرار العميق, Ahmad Shams): after each new unit, joins of growing length back to the first
+  unit. With four units: 1; 2, 1–2; 3, 2–3, 1–3; 4, 3–4, 2–4, 1–4; then the whole. Ten units give 55 steps before the
+  whole passage, against 19 with the other two kinds of joining.
+- **1.0.0** — the first version.

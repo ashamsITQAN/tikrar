@@ -5,7 +5,7 @@ No dependencies, no audio, no timers. plan() says what is heard, in what order a
 player must do next. Times are whole milliseconds."""
 import math
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEFAULTS = {"talqin": 5, "wasl": 5, "sard": 3, "link": "cumulative", "mode": "repeat", "gap": 1, "speed": 1}
 
 
@@ -30,7 +30,7 @@ def normalize(options=None):
         g = _number(gap)
         gap = g if g is not None and g >= 0 else DEFAULTS["gap"]
     return {"talqin": count("talqin"), "wasl": count("wasl"), "sard": count("sard"),
-            "link": "previous" if o.get("link") == "previous" else "cumulative",
+            "link": o.get("link") if o.get("link") in ("previous", "deep") else "cumulative",
             "mode": "listen" if o.get("mode") == "listen" else "repeat",
             "gap": gap, "speed": speed if speed is not None and speed > 0 else DEFAULTS["speed"]}
 
@@ -52,7 +52,9 @@ def plan(units, options=None):
         return {"kind": kind, "from": f, "to": t, "reps": reps, "start": units[f]["start"], "end": units[t]["end"]}
     for i in range(len(units)):
         if o["talqin"] > 0: steps.append(step("talqin", i, i, o["talqin"]))
-        if i > 0 and o["wasl"] > 0: steps.append(step("wasl", 0 if o["link"] == "cumulative" else i - 1, i, o["wasl"]))
+        if i > 0 and o["wasl"] > 0:
+            for f in (range(i - 1, -1, -1) if o["link"] == "deep" else [0 if o["link"] == "cumulative" else i - 1]):
+                steps.append(step("wasl", f, i, o["wasl"]))
     if len(units) > 1 and o["sard"] > 0: steps.append(step("sard", 0, len(units) - 1, o["sard"]))
     return steps
 

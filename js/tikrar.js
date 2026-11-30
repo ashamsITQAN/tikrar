@@ -6,7 +6,7 @@
  *   plan(units, options)      which passages are heard, in what order and how many times;
  *   new Session(units, options)   what the player must do next (play a passage, wait, wait for the learner, stop).
  */
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const DEFAULTS = Object.freeze({ talqin: 5, wasl: 5, sard: 3, link: "cumulative", mode: "repeat", gap: 1, speed: 1 });
 
 const count = (v, d) => (Number.isFinite(+v) && v !== null && v !== "" ? Math.max(0, Math.floor(+v)) : d);
@@ -19,7 +19,7 @@ export function normalize(options = {}) {
   const gap = o.gap === "manual" ? "manual" : Number.isFinite(+o.gap) && o.gap !== null && o.gap !== "" && +o.gap >= 0 ? +o.gap : DEFAULTS.gap;
   return {
     talqin: count(o.talqin, DEFAULTS.talqin), wasl: count(o.wasl, DEFAULTS.wasl), sard: count(o.sard, DEFAULTS.sard),
-    link: o.link === "previous" ? "previous" : "cumulative", mode: o.mode === "listen" ? "listen" : "repeat", gap, speed,
+    link: o.link === "previous" || o.link === "deep" ? o.link : "cumulative", mode: o.mode === "listen" ? "listen" : "repeat", gap, speed,
   };
 }
 
@@ -39,7 +39,10 @@ export function plan(units, options) {
   const step = (kind, from, to, reps) => ({ kind, from, to, reps, start: units[from].start, end: units[to].end });
   for (let i = 0; i < units.length; i++) {
     if (o.talqin > 0) steps.push(step("talqin", i, i, o.talqin));                                    // the new unit alone
-    if (i > 0 && o.wasl > 0) steps.push(step("wasl", o.link === "cumulative" ? 0 : i - 1, i, o.wasl));   // joined to what came before
+    if (i > 0 && o.wasl > 0) {   // joined to what came before: from the first unit, to the one before, or (deep) every way back
+      if (o.link === "deep") for (let f = i - 1; f >= 0; f--) steps.push(step("wasl", f, i, o.wasl));
+      else steps.push(step("wasl", o.link === "cumulative" ? 0 : i - 1, i, o.wasl));
+    }
   }
   if (units.length > 1 && o.sard > 0) steps.push(step("sard", 0, units.length - 1, o.sard));           // the whole passage
   return steps;
