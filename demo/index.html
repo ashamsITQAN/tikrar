@@ -47,8 +47,8 @@
     <label>تلقين <input type="number" id="talqin" min="0" value="2"></label>
     <label>وصل <input type="number" id="wasl" min="0" value="2"></label>
     <label>سرد <input type="number" id="sard" min="0" value="1"></label>
-    <label>نوع التكرار <select id="kind"><option value="plain">اعتيادي</option><option value="cumulative">تراكمي</option><option value="linked" selected>بالوصل</option><option value="deep">عميق</option></select></label>
-    <label>الطريقة <select id="mode"><option value="repeat">أستمع ثم أردّد</option><option value="listen">أستمع فقط</option></select></label>
+    <label>نوع التكرار <select id="kind"><option value="plain">اعتيادي</option><option value="cumulative">تراكمي</option><option value="linked" selected>بالوصل</option><option value="deep">عميق</option><option value="chained">تراكمي بالربط</option></select></label>
+    <label>الطريقة <select id="mode"><option value="repeat">أستمع ثم أردّد</option><option value="turns">بالتناوب: أستمع ثم أقرأ والصفحة تسمعني</option><option value="listen">أستمع فقط</option></select></label>
     <label>المهلة <select id="gap"><option value="0.5">نصف المقطع</option><option value="1" selected>مثل المقطع</option><option value="1.5">مرة ونصف</option><option value="2">مثلاه</option><option value="manual">حتى أضغط</option></select></label>
     <label>السرعة <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select></label>
   </fieldset>
@@ -104,8 +104,8 @@ function setPreset() {
   showAyah(); pickAudio(); if (!player) paintPlan();
 }
 $("#preset").addEventListener("change", setPreset);
-// Listening only has no pause for the learner: the pause menu is disabled then, as in the app.
-const gapState = () => { const listen = $("#mode").value === "listen"; $("#gap").disabled = listen; $("#gap").title = listen ? "في «أستمع فقط» لا مهلة: كل مرة تتلو التي قبلها مباشرة." : ""; };
+// Listening only has no pause for the learner, and taking turns has no timed one: the pause menu is disabled then, as in the app.
+const gapState = () => { const m = $("#mode").value, off = m !== "repeat"; $("#gap").disabled = off; $("#gap").title = m === "listen" ? "في «أستمع فقط» لا مهلة: كل مرة تتلو التي قبلها مباشرة." : m === "turns" ? "في «بالتناوب» تنتهي المهلة حين تفرغ من القراءة." : ""; };
 $("#mode").addEventListener("change", gapState); gapState();
 // While the reciter recites: the phrase and the word now heard, found with locate().
 function follow(ms) {
@@ -123,17 +123,44 @@ function paintPlan() { const steps = T.plan(units(), options()); $("#plan").repl
 document.querySelectorAll("#units,input[type=number],select").forEach((el) => el.addEventListener("input", () => { if (!player) paintPlan(); }));
 setPreset();
 
+/* Taking turns, in this demo: the microphone only tells when the learner has recited and fallen quiet (spoke, then a second of
+   quiet; or six seconds of quiet after speaking). It judges nothing. An app would listen with Quran Lab's model instead, as
+   «مبين» does. «تابع» ends the turn at any time. */
+let mic = null;
+async function micOpen() {
+  if (mic) return mic;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
+  return (mic = { ctx, an, buf: new Float32Array(an.fftSize) });
+}
+const rms = (m) => { m.an.getFloatTimeDomainData(m.buf); let s = 0; for (const v of m.buf) s += v * v; return Math.sqrt(s / m.buf.length); };
+function onTurn(a, session, finish) {
+  let timer = null, gone = false;
+  micOpen().then((m) => {
+    if (gone) return; if (m.ctx.state === "suspended") m.ctx.resume();
+    let floor = 0, n = 0, spoke = false, quiet = 0, last = performance.now();
+    timer = setInterval(() => {
+      const t = performance.now(), dt = t - last, v = rms(m); last = t;
+      if (n < 6) { floor = Math.min(0.03, Math.max(floor, v)); n++; return; }   // the room's own sound, in the first moments of the turn
+      const loud = v > Math.max(0.012, floor * 3);
+      if (loud) { spoke = true; quiet = 0; } else quiet += dt;
+      $("#fill").style.width = Math.min(100, Math.round((v / Math.max(0.03, floor * 6)) * 100)) + "%";
+      if (spoke && quiet >= 1000) { clearInterval(timer); finish(); }
+    }, 60);
+  }).catch(() => { if (!gone) $("#status").textContent = "تعذّر فتح الميكروفون: ردّد ثم اضغط «تابع»."; });
+  return () => { gone = true; clearInterval(timer); };
+}
 function onAction(a, session) {
   const p = session.progress, s = session.steps[p.step];
   document.querySelectorAll("#plan li").forEach((li, i) => li.classList.toggle("now", a.type !== "done" && i === p.step));
-  $("#status").textContent = a.type === "done" ? "تمّت الجلسة." : a.type === "play" ? `${label(s)} — المرة ${ar(a.rep + 1)}: استمع` : a.type === "wait" ? `ردّد الآن (${clock(a.ms)})` : "ردّد ثم اضغط «تابع»";
+  $("#status").textContent = a.type === "done" ? "تمّت الجلسة." : a.type === "play" ? `${label(s)} — المرة ${ar(a.rep + 1)}: استمع` : a.type === "wait" ? `ردّد الآن (${clock(a.ms)})` : a.type === "turn" ? "دورك: اقرأ وأنا أستمع (أو اضغط «تابع»)" : "ردّد ثم اضغط «تابع»";
   $("#left").textContent = a.type === "done" ? "" : "الباقي نحو " + clock(p.remainingMs);
   if (a.type !== "play") { $("#fill").style.width = "0"; follow(-1); }
 }
 $("#start").addEventListener("click", () => {
   if (player) player.stop();
   paintPlan();
-  player = new TikrarPlayer(useFile ? audio : fake, units(), options(), { onAction, onTime: (ms, a) => { follow(ms); $("#fill").style.width = Math.min(100, ((ms - a.start) / (a.end - a.start)) * 100) + "%"; }, onDone: () => { player = null; } });
+  player = new TikrarPlayer(useFile ? audio : fake, units(), options(), { onAction, onTurn, onTime: (ms, a) => { follow(ms); $("#fill").style.width = Math.min(100, ((ms - a.start) / (a.end - a.start)) * 100) + "%"; }, onDone: () => { player = null; } });
   player.start();
 });
 $("#pause").addEventListener("click", (e) => { if (!player) return; if (player.paused) { player.play(); e.target.textContent = "إيقاف مؤقت"; } else { player.pause(); e.target.textContent = "أكمل"; } });

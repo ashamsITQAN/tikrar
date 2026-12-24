@@ -15,9 +15,9 @@ public struct TikrarUnit {
 public struct TikrarOptions {
     /// Hearings of each new unit alone, of its joining to what came before, and of the whole passage.
     public var talqin: Int, wasl: Int, sard: Int
-    /// The kind of repetition: "plain" (each unit alone, nothing joined, no final recital), "cumulative" (each unit alone, then the whole), "linked" (each unit, then joined from the first unit) or "deep" (each unit, then joined every way back, nearest first).
+    /// The kind of repetition: "plain" (each unit alone, nothing joined, no final recital), "cumulative" (each unit alone, then the whole), "linked" (each unit, then joined from the first unit), "deep" (each unit, then joined every way back, nearest first) or "chained" (each unit, then joined to the unit before it only, then the whole).
     public var kind: String
-    /// "repeat" (the learner recites after each hearing) or "listen".
+    /// "repeat" (the learner recites after each hearing), "turns" (the learner recites after each hearing and the app listens: .turn) or "listen".
     public var mode: String
     /// The pause after a hearing, as a multiple of its length; ignored when manualGap.
     public var gap: Double
@@ -33,7 +33,7 @@ public struct TikrarOptions {
     public func normalized() -> TikrarOptions {
         return TikrarOptions(
             talqin: max(0, talqin), wasl: max(0, wasl), sard: max(0, sard),
-            kind: kind == "plain" || kind == "cumulative" || kind == "deep" ? kind : "linked", mode: mode == "listen" ? "listen" : "repeat",
+            kind: kind == "plain" || kind == "cumulative" || kind == "deep" || kind == "chained" ? kind : "linked", mode: mode == "listen" || mode == "turns" ? mode : "repeat",
             gap: gap.isFinite && gap >= 0 ? gap : 1, manualGap: manualGap, speed: speed.isFinite && speed > 0 ? speed : 1)
     }
 }
@@ -52,11 +52,13 @@ public enum TikrarAction: Equatable {
     case wait(ms: Int, step: Int, rep: Int)
     /// Wait until the learner asks to go on, then call resume().
     case awaitLearner(step: Int, rep: Int)
+    /// Taking turns: the learner recites the same passage (start to end, ms) and the app listens; when they have finished, call resume().
+    case turn(step: Int, rep: Int, start: Int, end: Int)
     case done
 }
 
 public enum Tikrar {
-    public static let version = "2.0.0"
+    public static let version = "2.1.0"
 
     static func half(_ x: Double) -> Int { return Int((x + 0.5).rounded(.down)) }
 
@@ -85,6 +87,7 @@ public enum Tikrar {
             if o.talqin > 0 { steps.append(step("talqin", i, i, o.talqin)) }
             if i > 0 && o.wasl > 0 {
                 if o.kind == "linked" { steps.append(step("wasl", 0, i, o.wasl)) }
+                else if o.kind == "chained" { steps.append(step("wasl", i - 1, i, o.wasl)) }
                 else if o.kind == "deep" { for f in stride(from: i - 1, through: 0, by: -1) { steps.append(step("wasl", f, i, o.wasl)) } }
             }
         }
@@ -135,6 +138,7 @@ public enum Tikrar {
         case let .play(step, rep, start, end, _): return "play:\(step)/\(rep)@\(start)-\(end)"
         case let .wait(ms, _, _): return "wait:\(ms)"
         case .awaitLearner: return "await"
+        case let .turn(step, rep, start, end): return "turn:\(step)/\(rep)@\(start)-\(end)"
         case .done: return "done"
         }
     }
@@ -177,6 +181,7 @@ public final class TikrarSession {
 
     @discardableResult public func ended() -> TikrarAction? {
         if phase != "playing" { return action }
+        if options.mode == "turns" { phase = "waiting"; let s = steps[step]; action = .turn(step: step, rep: rep, start: s.start, end: s.end); return action }
         if options.mode != "repeat" { return advance() }
         if options.manualGap { phase = "waiting"; action = .awaitLearner(step: step, rep: rep); return action }
         let ms = Tikrar.gapMs(steps[step], options)

@@ -32,6 +32,11 @@ const cases = [
   ["deep-kind", U(4000, 9000, 15000, 21000), { talqin: 3, wasl: 3, sard: 1, kind: "deep" }, ["start", ...loop(10)], [[0, 0], [4, 0], [9, 2]], []],
   ["deep-kind-no-wasl", U(4000, 9000, 15000), { talqin: 2, wasl: 0, sard: 1, kind: "deep" }, ["start", ...loop(3)], [[0, 0]], []],
   ["deep-kind-listen", U(3000, 6000, 9000), { talqin: 1, wasl: 1, sard: 0, kind: "deep", mode: "listen" }, ["start", "ended", "ended", "ended", "ended", "ended", "ended", "ended"], [[0, 0], [3, 0]], []],
+  ["chained-kind", U(4000, 9000, 15000, 21000), { talqin: 2, wasl: 2, sard: 1, kind: "chained" }, ["start", ...loop(14)], [[0, 0], [2, 1], [7, 0]], []],
+  ["chained-kind-no-sard", U(4000, 9000, 15000, 21000), { talqin: 2, wasl: 2, sard: 0, kind: "chained", mode: "listen" }, ["start", ...Array(15).fill("ended")], [[0, 0]], []],
+  ["chained-kind-no-wasl", U(4000, 9000, 15000), { talqin: 1, wasl: 0, sard: 1, kind: "chained" }, ["start", ...loop(4)], [[0, 0]], []],
+  ["turns-mode", U(4000, 9000), { talqin: 1, wasl: 1, sard: 1, mode: "turns", gap: 2 }, ["start", "resume", "ended", "ended", "resume", "ended", "next", "resume", "ended", "resume", "resume"], [[0, 0], [1, 0]], []],
+  ["turns-mode-chained", U(3000, 6000, 9000), { talqin: 1, wasl: 1, sard: 0, kind: "chained", mode: "turns", speed: 2 }, ["start", ...loop(5)], [[0, 0], [2, 0]], []],
   ["long-passage", U(...Array.from({ length: 12 }, (_, i) => (i + 1) * 5000 + i * 137)), { talqin: 3, wasl: 2, sard: 2, kind: "linked", gap: 1, speed: 1 }, ["start", ...loop(8), "goto:20", ...loop(3), "next", "ended"], [[0, 0], [10, 1], [22, 0], [23, 1]], [61000]],
 ];
 

@@ -253,6 +253,61 @@ ACTIONS play:0/0@0-3000|play:1/0@3000-6000|play:2/0@0-6000|play:3/0@6000-9000|pl
 LOCATE -
 END
 
+CASE chained-kind
+UNITS 0-4000,4000-9000,9000-15000,15000-21000
+OPT talqin=2 wasl=2 sard=1 kind=chained
+PLAN talqin:0-0x2@0-4000;talqin:1-1x2@4000-9000;wasl:0-1x2@0-9000;talqin:2-2x2@9000-15000;wasl:1-2x2@4000-15000;talqin:3-3x2@15000-21000;wasl:2-3x2@9000-21000;sard:0-3x1@0-21000
+TOTAL 254000
+REMAIN 0/0=254000,2/1=200000,7/0=42000
+EVENTS start,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume
+ACTIONS play:0/0@0-4000|wait:4000|play:0/1@0-4000|wait:4000|play:1/0@4000-9000|wait:5000|play:1/1@4000-9000|wait:5000|play:2/0@0-9000|wait:9000|play:2/1@0-9000|wait:9000|play:3/0@9000-15000|wait:6000|play:3/1@9000-15000|wait:6000|play:4/0@4000-15000|wait:11000|play:4/1@4000-15000|wait:11000|play:5/0@15000-21000|wait:6000|play:5/1@15000-21000|wait:6000|play:6/0@9000-21000|wait:12000|play:6/1@9000-21000|wait:12000|play:7/0@0-21000
+LOCATE -
+END
+
+CASE chained-kind-no-sard
+UNITS 0-4000,4000-9000,9000-15000,15000-21000
+OPT talqin=2 wasl=2 sard=0 kind=chained mode=listen
+PLAN talqin:0-0x2@0-4000;talqin:1-1x2@4000-9000;wasl:0-1x2@0-9000;talqin:2-2x2@9000-15000;wasl:1-2x2@4000-15000;talqin:3-3x2@15000-21000;wasl:2-3x2@9000-21000
+TOTAL 106000
+REMAIN 0/0=106000
+EVENTS start,ended,ended,ended,ended,ended,ended,ended,ended,ended,ended,ended,ended,ended,ended,ended
+ACTIONS play:0/0@0-4000|play:0/1@0-4000|play:1/0@4000-9000|play:1/1@4000-9000|play:2/0@0-9000|play:2/1@0-9000|play:3/0@9000-15000|play:3/1@9000-15000|play:4/0@4000-15000|play:4/1@4000-15000|play:5/0@15000-21000|play:5/1@15000-21000|play:6/0@9000-21000|play:6/1@9000-21000|done|done
+LOCATE -
+END
+
+CASE chained-kind-no-wasl
+UNITS 0-4000,4000-9000,9000-15000
+OPT talqin=1 wasl=0 sard=1 kind=chained
+PLAN talqin:0-0x1@0-4000;talqin:1-1x1@4000-9000;talqin:2-2x1@9000-15000;sard:0-2x1@0-15000
+TOTAL 60000
+REMAIN 0/0=60000
+EVENTS start,ended,resume,ended,resume,ended,resume,ended,resume
+ACTIONS play:0/0@0-4000|wait:4000|play:1/0@4000-9000|wait:5000|play:2/0@9000-15000|wait:6000|play:3/0@0-15000|wait:15000|done
+LOCATE -
+END
+
+CASE turns-mode
+UNITS 0-4000,4000-9000
+OPT talqin=1 wasl=1 sard=1 mode=turns gap=2
+PLAN talqin:0-0x1@0-4000;talqin:1-1x1@4000-9000;wasl:0-1x1@0-9000;sard:0-1x1@0-9000
+TOTAL 27000
+REMAIN 0/0=27000,1/0=23000
+EVENTS start,resume,ended,ended,resume,ended,next,resume,ended,resume,resume
+ACTIONS play:0/0@0-4000|play:0/0@0-4000|turn:0/0@0-4000|turn:0/0@0-4000|play:1/0@4000-9000|turn:1/0@4000-9000|play:2/0@0-9000|play:2/0@0-9000|turn:2/0@0-9000|play:3/0@0-9000|play:3/0@0-9000
+LOCATE -
+END
+
+CASE turns-mode-chained
+UNITS 0-3000,3000-6000,6000-9000
+OPT talqin=1 wasl=1 sard=0 kind=chained mode=turns speed=2
+PLAN talqin:0-0x1@0-3000;talqin:1-1x1@3000-6000;wasl:0-1x1@0-6000;talqin:2-2x1@6000-9000;wasl:1-2x1@3000-9000
+TOTAL 10500
+REMAIN 0/0=10500,2/0=7500
+EVENTS start,ended,resume,ended,resume,ended,resume,ended,resume,ended,resume
+ACTIONS play:0/0@0-3000|turn:0/0@0-3000|play:1/0@3000-6000|turn:1/0@3000-6000|play:2/0@0-6000|turn:2/0@0-6000|play:3/0@6000-9000|turn:3/0@6000-9000|play:4/0@3000-9000|turn:4/0@3000-9000|done
+LOCATE -
+END
+
 CASE long-passage
 UNITS 0-5000,5000-10137,10137-15274,15274-20411,20411-25548,25548-30685,30685-35822,35822-40959,40959-46096,46096-51233,51233-56370,56370-61507
 OPT talqin=3 wasl=2 sard=2 kind=linked gap=1 speed=1

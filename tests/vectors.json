@@ -2530,6 +2530,616 @@
    "locate": []
   },
   {
+   "name": "chained-kind",
+   "units": [
+    {
+     "id": "1",
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "id": "2",
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "id": "3",
+     "start": 9000,
+     "end": 15000
+    },
+    {
+     "id": "4",
+     "start": 15000,
+     "end": 21000
+    }
+   ],
+   "options": {
+    "talqin": 2,
+    "wasl": 2,
+    "sard": 1,
+    "kind": "chained"
+   },
+   "plan": [
+    {
+     "kind": "talqin",
+     "from": 0,
+     "to": 0,
+     "reps": 2,
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "kind": "talqin",
+     "from": 1,
+     "to": 1,
+     "reps": 2,
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "kind": "wasl",
+     "from": 0,
+     "to": 1,
+     "reps": 2,
+     "start": 0,
+     "end": 9000
+    },
+    {
+     "kind": "talqin",
+     "from": 2,
+     "to": 2,
+     "reps": 2,
+     "start": 9000,
+     "end": 15000
+    },
+    {
+     "kind": "wasl",
+     "from": 1,
+     "to": 2,
+     "reps": 2,
+     "start": 4000,
+     "end": 15000
+    },
+    {
+     "kind": "talqin",
+     "from": 3,
+     "to": 3,
+     "reps": 2,
+     "start": 15000,
+     "end": 21000
+    },
+    {
+     "kind": "wasl",
+     "from": 2,
+     "to": 3,
+     "reps": 2,
+     "start": 9000,
+     "end": 21000
+    },
+    {
+     "kind": "sard",
+     "from": 0,
+     "to": 3,
+     "reps": 1,
+     "start": 0,
+     "end": 21000
+    }
+   ],
+   "totalMs": 254000,
+   "remaining": [
+    {
+     "step": 0,
+     "rep": 0,
+     "ms": 254000
+    },
+    {
+     "step": 2,
+     "rep": 1,
+     "ms": 200000
+    },
+    {
+     "step": 7,
+     "rep": 0,
+     "ms": 42000
+    }
+   ],
+   "events": [
+    "start",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume"
+   ],
+   "actions": [
+    "play:0/0@0-4000",
+    "wait:4000",
+    "play:0/1@0-4000",
+    "wait:4000",
+    "play:1/0@4000-9000",
+    "wait:5000",
+    "play:1/1@4000-9000",
+    "wait:5000",
+    "play:2/0@0-9000",
+    "wait:9000",
+    "play:2/1@0-9000",
+    "wait:9000",
+    "play:3/0@9000-15000",
+    "wait:6000",
+    "play:3/1@9000-15000",
+    "wait:6000",
+    "play:4/0@4000-15000",
+    "wait:11000",
+    "play:4/1@4000-15000",
+    "wait:11000",
+    "play:5/0@15000-21000",
+    "wait:6000",
+    "play:5/1@15000-21000",
+    "wait:6000",
+    "play:6/0@9000-21000",
+    "wait:12000",
+    "play:6/1@9000-21000",
+    "wait:12000",
+    "play:7/0@0-21000"
+   ],
+   "locate": []
+  },
+  {
+   "name": "chained-kind-no-sard",
+   "units": [
+    {
+     "id": "1",
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "id": "2",
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "id": "3",
+     "start": 9000,
+     "end": 15000
+    },
+    {
+     "id": "4",
+     "start": 15000,
+     "end": 21000
+    }
+   ],
+   "options": {
+    "talqin": 2,
+    "wasl": 2,
+    "sard": 0,
+    "kind": "chained",
+    "mode": "listen"
+   },
+   "plan": [
+    {
+     "kind": "talqin",
+     "from": 0,
+     "to": 0,
+     "reps": 2,
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "kind": "talqin",
+     "from": 1,
+     "to": 1,
+     "reps": 2,
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "kind": "wasl",
+     "from": 0,
+     "to": 1,
+     "reps": 2,
+     "start": 0,
+     "end": 9000
+    },
+    {
+     "kind": "talqin",
+     "from": 2,
+     "to": 2,
+     "reps": 2,
+     "start": 9000,
+     "end": 15000
+    },
+    {
+     "kind": "wasl",
+     "from": 1,
+     "to": 2,
+     "reps": 2,
+     "start": 4000,
+     "end": 15000
+    },
+    {
+     "kind": "talqin",
+     "from": 3,
+     "to": 3,
+     "reps": 2,
+     "start": 15000,
+     "end": 21000
+    },
+    {
+     "kind": "wasl",
+     "from": 2,
+     "to": 3,
+     "reps": 2,
+     "start": 9000,
+     "end": 21000
+    }
+   ],
+   "totalMs": 106000,
+   "remaining": [
+    {
+     "step": 0,
+     "rep": 0,
+     "ms": 106000
+    }
+   ],
+   "events": [
+    "start",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended",
+    "ended"
+   ],
+   "actions": [
+    "play:0/0@0-4000",
+    "play:0/1@0-4000",
+    "play:1/0@4000-9000",
+    "play:1/1@4000-9000",
+    "play:2/0@0-9000",
+    "play:2/1@0-9000",
+    "play:3/0@9000-15000",
+    "play:3/1@9000-15000",
+    "play:4/0@4000-15000",
+    "play:4/1@4000-15000",
+    "play:5/0@15000-21000",
+    "play:5/1@15000-21000",
+    "play:6/0@9000-21000",
+    "play:6/1@9000-21000",
+    "done",
+    "done"
+   ],
+   "locate": []
+  },
+  {
+   "name": "chained-kind-no-wasl",
+   "units": [
+    {
+     "id": "1",
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "id": "2",
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "id": "3",
+     "start": 9000,
+     "end": 15000
+    }
+   ],
+   "options": {
+    "talqin": 1,
+    "wasl": 0,
+    "sard": 1,
+    "kind": "chained"
+   },
+   "plan": [
+    {
+     "kind": "talqin",
+     "from": 0,
+     "to": 0,
+     "reps": 1,
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "kind": "talqin",
+     "from": 1,
+     "to": 1,
+     "reps": 1,
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "kind": "talqin",
+     "from": 2,
+     "to": 2,
+     "reps": 1,
+     "start": 9000,
+     "end": 15000
+    },
+    {
+     "kind": "sard",
+     "from": 0,
+     "to": 2,
+     "reps": 1,
+     "start": 0,
+     "end": 15000
+    }
+   ],
+   "totalMs": 60000,
+   "remaining": [
+    {
+     "step": 0,
+     "rep": 0,
+     "ms": 60000
+    }
+   ],
+   "events": [
+    "start",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume"
+   ],
+   "actions": [
+    "play:0/0@0-4000",
+    "wait:4000",
+    "play:1/0@4000-9000",
+    "wait:5000",
+    "play:2/0@9000-15000",
+    "wait:6000",
+    "play:3/0@0-15000",
+    "wait:15000",
+    "done"
+   ],
+   "locate": []
+  },
+  {
+   "name": "turns-mode",
+   "units": [
+    {
+     "id": "1",
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "id": "2",
+     "start": 4000,
+     "end": 9000
+    }
+   ],
+   "options": {
+    "talqin": 1,
+    "wasl": 1,
+    "sard": 1,
+    "mode": "turns",
+    "gap": 2
+   },
+   "plan": [
+    {
+     "kind": "talqin",
+     "from": 0,
+     "to": 0,
+     "reps": 1,
+     "start": 0,
+     "end": 4000
+    },
+    {
+     "kind": "talqin",
+     "from": 1,
+     "to": 1,
+     "reps": 1,
+     "start": 4000,
+     "end": 9000
+    },
+    {
+     "kind": "wasl",
+     "from": 0,
+     "to": 1,
+     "reps": 1,
+     "start": 0,
+     "end": 9000
+    },
+    {
+     "kind": "sard",
+     "from": 0,
+     "to": 1,
+     "reps": 1,
+     "start": 0,
+     "end": 9000
+    }
+   ],
+   "totalMs": 27000,
+   "remaining": [
+    {
+     "step": 0,
+     "rep": 0,
+     "ms": 27000
+    },
+    {
+     "step": 1,
+     "rep": 0,
+     "ms": 23000
+    }
+   ],
+   "events": [
+    "start",
+    "resume",
+    "ended",
+    "ended",
+    "resume",
+    "ended",
+    "next",
+    "resume",
+    "ended",
+    "resume",
+    "resume"
+   ],
+   "actions": [
+    "play:0/0@0-4000",
+    "play:0/0@0-4000",
+    "turn:0/0@0-4000",
+    "turn:0/0@0-4000",
+    "play:1/0@4000-9000",
+    "turn:1/0@4000-9000",
+    "play:2/0@0-9000",
+    "play:2/0@0-9000",
+    "turn:2/0@0-9000",
+    "play:3/0@0-9000",
+    "play:3/0@0-9000"
+   ],
+   "locate": []
+  },
+  {
+   "name": "turns-mode-chained",
+   "units": [
+    {
+     "id": "1",
+     "start": 0,
+     "end": 3000
+    },
+    {
+     "id": "2",
+     "start": 3000,
+     "end": 6000
+    },
+    {
+     "id": "3",
+     "start": 6000,
+     "end": 9000
+    }
+   ],
+   "options": {
+    "talqin": 1,
+    "wasl": 1,
+    "sard": 0,
+    "kind": "chained",
+    "mode": "turns",
+    "speed": 2
+   },
+   "plan": [
+    {
+     "kind": "talqin",
+     "from": 0,
+     "to": 0,
+     "reps": 1,
+     "start": 0,
+     "end": 3000
+    },
+    {
+     "kind": "talqin",
+     "from": 1,
+     "to": 1,
+     "reps": 1,
+     "start": 3000,
+     "end": 6000
+    },
+    {
+     "kind": "wasl",
+     "from": 0,
+     "to": 1,
+     "reps": 1,
+     "start": 0,
+     "end": 6000
+    },
+    {
+     "kind": "talqin",
+     "from": 2,
+     "to": 2,
+     "reps": 1,
+     "start": 6000,
+     "end": 9000
+    },
+    {
+     "kind": "wasl",
+     "from": 1,
+     "to": 2,
+     "reps": 1,
+     "start": 3000,
+     "end": 9000
+    }
+   ],
+   "totalMs": 10500,
+   "remaining": [
+    {
+     "step": 0,
+     "rep": 0,
+     "ms": 10500
+    },
+    {
+     "step": 2,
+     "rep": 0,
+     "ms": 7500
+    }
+   ],
+   "events": [
+    "start",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume",
+    "ended",
+    "resume"
+   ],
+   "actions": [
+    "play:0/0@0-3000",
+    "turn:0/0@0-3000",
+    "play:1/0@3000-6000",
+    "turn:1/0@3000-6000",
+    "play:2/0@0-6000",
+    "turn:2/0@0-6000",
+    "play:3/0@6000-9000",
+    "turn:3/0@6000-9000",
+    "play:4/0@3000-9000",
+    "turn:4/0@3000-9000",
+    "done"
+   ],
+   "locate": []
+  },
+  {
    "name": "long-passage",
    "units": [
     {

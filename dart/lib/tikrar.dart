@@ -5,7 +5,7 @@
 /// what the player must do next. Times are whole milliseconds. Works in Flutter and in plain Dart.
 library tikrar;
 
-const String version = '2.0.0';
+const String version = '2.1.0';
 
 /// A stretch of the recitation to memorise: an ayah, several ayahs, a phrase, or a run of words.
 class Unit {
@@ -18,10 +18,10 @@ class Options {
   /// Hearings of each new unit alone, of its joining to what came before, and of the whole passage.
   final int talqin, wasl, sard;
 
-  /// The kind of repetition: 'plain' (each unit alone, nothing joined, no final recital), 'cumulative' (each unit alone, then the whole), 'linked' (each unit, then joined from the first unit) or 'deep' (each unit, then joined every way back, nearest first).
+  /// The kind of repetition: 'plain' (each unit alone, nothing joined, no final recital), 'cumulative' (each unit alone, then the whole), 'linked' (each unit, then joined from the first unit), 'deep' (each unit, then joined every way back, nearest first) or 'chained' (each unit, then joined to the unit before it only, then the whole).
   final String kind;
 
-  /// 'repeat' (the learner recites after each hearing) or 'listen'.
+  /// 'repeat' (the learner recites after each hearing), 'turns' (the learner recites after each hearing and the app listens) or 'listen'.
   final String mode;
 
   /// The pause after a hearing, as a multiple of its length; ignored when [manualGap].
@@ -37,8 +37,8 @@ class Options {
       talqin: talqin < 0 ? 0 : talqin,
       wasl: wasl < 0 ? 0 : wasl,
       sard: sard < 0 ? 0 : sard,
-      kind: kind == 'plain' || kind == 'cumulative' || kind == 'deep' ? kind : 'linked',
-      mode: mode == 'listen' ? 'listen' : 'repeat',
+      kind: kind == 'plain' || kind == 'cumulative' || kind == 'deep' || kind == 'chained' ? kind : 'linked',
+      mode: mode == 'listen' || mode == 'turns' ? mode : 'repeat',
       gap: gap.isFinite && gap >= 0 ? gap : 1,
       manualGap: manualGap,
       speed: speed.isFinite && speed > 0 ? speed : 1);
@@ -55,7 +55,8 @@ class Step {
 }
 
 /// What the player must do next. [type]: 'play' (from [start] to [end] at [rate], then call ended()), 'wait' ([ms] for
-/// the learner, then resume()), 'await' (until the learner asks, then resume()), 'done'.
+/// the learner, then resume()), 'await' (until the learner asks, then resume()), 'turn'
+/// (taking turns: the learner recites [start] to [end] and the app listens; when they have finished, resume()), 'done'.
 class Action {
   final String type;
   final int step, rep, start, end, ms;
@@ -83,6 +84,8 @@ List<Step> plan(List<Unit> units, [Options options = const Options()]) {
     if (i > 0 && o.wasl > 0) {
       if (o.kind == 'linked') {
         steps.add(step('wasl', 0, i, o.wasl));
+      } else if (o.kind == 'chained') {
+        steps.add(step('wasl', i - 1, i, o.wasl));
       } else if (o.kind == 'deep') {
         for (var f = i - 1; f >= 0; f--) steps.add(step('wasl', f, i, o.wasl));
       }
@@ -167,6 +170,11 @@ class Session {
 
   Action? ended() {
     if (phase != 'playing') return action;
+    if (options.mode == 'turns') {
+      phase = 'waiting';
+      final s = steps[step];
+      return action = Action('turn', step: step, rep: rep, start: s.start, end: s.end);
+    }
     if (options.mode != 'repeat') return _advance();
     if (options.manualGap) {
       phase = 'waiting';
@@ -200,4 +208,6 @@ String actionText(Action? a) => a == null
         ? 'play:${a.step}/${a.rep}@${a.start}-${a.end}'
         : a.type == 'wait'
             ? 'wait:${a.ms}'
-            : a.type;
+            : a.type == 'turn'
+                ? 'turn:${a.step}/${a.rep}@${a.start}-${a.end}'
+                : a.type;

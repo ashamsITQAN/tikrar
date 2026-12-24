@@ -1,4 +1,4 @@
-# Tikrar — specification, version 2
+# Tikrar — specification, version 2.1
 
 *التكرار الدائري المتقاطع — circular cross repetition.* The method is by Ahmad Shams
 ([community.itqan.dev/d/432](https://community.itqan.dev/d/432)). This document is the single definition of the component;
@@ -23,7 +23,7 @@ unit 3 alone ×T, then units 1–3 ×W
 units 1–3 ×S
 ```
 
-**The four kinds of repetition** (`kind`), in the order Ahmad Shams set, shown here for three units (each step heard its
+**The five kinds of repetition** (`kind`), in the order Ahmad Shams set (the fifth added last), shown here for three units (each step heard its
 number of times):
 
 | `kind` | Arabic name | Steps |
@@ -32,6 +32,7 @@ number of times):
 | `cumulative` | تكرار تراكمي | 1 · 2 · 3 · 1–3 (each unit alone, then the whole) |
 | `linked` | تكرار بالوصل | 1 · 2 · 1–2 · 3 · 1–3 · 1–3 (joined from the first unit, then the whole) |
 | `deep` | تكرار عميق | 1 · 2 · 1–2 · 3 · 2–3 · 1–3 · 1–3 (joined every way back, nearest first, then the whole) |
+| `chained` | تراكمي بالربط | 1 · 2 · 1–2 · 3 · 2–3 · 1–3 (joined to the unit before only, then the whole) |
 
 The final whole (`sard`) is heard in every kind but `plain`, and can be turned off with `sard = 0`.
 
@@ -54,9 +55,9 @@ allowed. What a unit *is* belongs to the app, so any level of timing works:
 | `talqin` | integer ≥ 0 | 5 | hearings of each new unit alone |
 | `wasl` | integer ≥ 0 | 5 | hearings of the joining step |
 | `sard` | integer ≥ 0 | 3 | hearings of the whole passage at the end |
-| `kind` | `plain`, `cumulative`, `linked`, `deep` | `linked` | the kind of repetition (section 1): اعتيادي، تراكمي، بالوصل، عميق |
-| `mode` | `repeat`, `listen` | `repeat` | the learner recites after each hearing, or only listens |
-| `gap` | number ≥ 0, or `manual` | 1 | the pause after a hearing as a multiple of its heard length; `manual` = until the learner asks to go on |
+| `kind` | `plain`, `cumulative`, `linked`, `deep`, `chained` | `linked` | the kind of repetition (section 1): اعتيادي، تراكمي، بالوصل، عميق، تراكمي بالربط |
+| `mode` | `repeat`, `turns`, `listen` | `repeat` | the learner recites after each hearing; or takes turns with the reciter (بالتناوب): after each hearing the learner recites the same passage while the app listens, and the reciter goes on when the learner has finished; or only listens |
+| `gap` | number ≥ 0, or `manual` | 1 | the pause after a hearing as a multiple of its heard length; `manual` = until the learner asks to go on (used with `repeat` only) |
 | `speed` | number > 0 | 1 | playback rate |
 
 Normalisation: a negative count becomes 0; a count with a fraction is rounded down; an unknown `kind` or `mode`, a negative
@@ -72,6 +73,7 @@ for i in 0 .. units.length-1:
     if i > 0 and wasl > 0:
         if kind == linked:   steps += step(wasl, 0, i, wasl)
         if kind == deep:     for f in i-1 down to 0: steps += step(wasl, f, i, wasl)
+        if kind == chained:  steps += step(wasl, i-1, i, wasl)
 if units.length > 1 and sard > 0 and kind != plain:
                              steps += step(sard, 0, units.length-1, sard)
 
@@ -92,7 +94,7 @@ remainingMs(steps, i, done) = sum over steps j >= i of (reps_j - (j == i ? done 
 totalMs(steps) = remainingMs(steps, 0, 0)
 ```
 
-With a manual gap the learner's own time is not counted.
+With a manual gap, and when taking turns, the learner's own time is not counted.
 
 ## 5. The session
 
@@ -106,6 +108,7 @@ State: `step` (index into the plan), `rep` (repetitions of it already finished),
 | `play { step, rep, start, end, rate }` | plays the recording from `start` to `end` at `rate` | `ended()` |
 | `wait { ms, step, rep }` | leaves the learner `ms` to recite | `resume()` |
 | `await { step, rep }` | waits until the learner asks to go on | `resume()` |
+| `turn { step, rep, start, end }` | the learner recites the passage `start`–`end` and the app listens (with its own listener, such as Quran Lab's model; the component judges nothing) | `resume()` when the learner has finished |
 | `done` | ends the session | — |
 
 **Reports and controls**
@@ -117,7 +120,8 @@ advance():   rep += 1; if rep >= steps[step].reps: step += 1, rep = 0;  play()
 
 start():     step = 0; rep = 0; play()
 ended():     if phase != playing: return action unchanged
-             if mode != repeat: advance()
+             if mode == turns: phase = waiting; action = turn{step, rep, steps[step].start, steps[step].end}
+             else if mode != repeat: advance()
              else if gap is manual: phase = waiting; action = await{step, rep}
              else if gapMs(steps[step]) <= 0: advance()
              else: phase = gap; action = wait{gapMs, step, rep}
@@ -151,7 +155,7 @@ PLAN kind:from-toxreps@start-end;…  or - for an empty plan
 TOTAL ms
 REMAIN step/rep=ms,…               or -
 EVENTS start,ended,resume,next,previous,restart,goto:N,…
-ACTIONS one per event, joined by |   play:step/rep@start-end   wait:ms   await   done   none
+ACTIONS one per event, joined by |   play:step/rep@start-end   wait:ms   await   turn:step/rep@start-end   done   none
 LOCATE ms=index,…                   over the UNITS, or -
 END
 ```
@@ -164,6 +168,11 @@ The number is `major.minor.patch`. A change in the plan, the durations or the se
 version and a new vectors file. A new option value is a minor version: the vectors file gains cases and every earlier case
 stays as it was.
 
+- **2.1.0** — two new option values, as Ahmad Shams asked: `kind = chained` (تكرار تراكمي بالربط: each unit alone, then
+  joined to the unit before it only, then the whole; with four units 1; 2, 1–2; 3, 2–3; 4, 3–4; then 1–4 — the 1.x
+  `previous` back under its own name), and `mode = turns` (التكرار بالتناوب: the reciter and the learner take turns; after
+  each hearing the action `turn` asks the app to listen while the learner recites the same passage, as the app «مبين» does
+  with Quran Lab's model). The vectors file gains cases; every earlier case is unchanged.
 - **2.0.0** — the option `link` is replaced by `kind`, with the four kinds of repetition as Ahmad Shams named and ordered
   them: `plain` (اعتيادي), `cumulative` (تراكمي: each unit alone, then the whole; **not** the 1.x meaning), `linked`
   (بالوصل: the 1.x `cumulative`, still the default) and `deep` (عميق). Joining to the unit before only (1.x `previous`) is

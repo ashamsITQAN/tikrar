@@ -26,9 +26,9 @@ namespace Tikrar
         public int Wasl = 5;
         /// <summary>Hearings of the whole passage.</summary>
         public int Sard = 3;
-        /// <summary>The kind of repetition: "plain" (each unit alone, nothing joined, no final recital), "cumulative" (each unit alone, then the whole), "linked" (each unit, then joined from the first unit) or "deep" (each unit, then joined every way back, nearest first).</summary>
+        /// <summary>The kind of repetition: "plain" (each unit alone, nothing joined, no final recital), "cumulative" (each unit alone, then the whole), "linked" (each unit, then joined from the first unit), "deep" (each unit, then joined every way back, nearest first) or "chained" (each unit, then joined to the unit before it only, then the whole).</summary>
         public string Kind = "linked";
-        /// <summary>"repeat" (the learner recites after each hearing) or "listen".</summary>
+        /// <summary>"repeat" (the learner recites after each hearing), "turns" (the learner recites after each hearing and the app listens: the action "turn") or "listen".</summary>
         public string Mode = "repeat";
         /// <summary>The pause after a hearing, as a multiple of its length; ignored when ManualGap.</summary>
         public double Gap = 1;
@@ -42,8 +42,8 @@ namespace Tikrar
             return new Options
             {
                 Talqin = Math.Max(0, Talqin), Wasl = Math.Max(0, Wasl), Sard = Math.Max(0, Sard),
-                Kind = Kind == "plain" || Kind == "cumulative" || Kind == "deep" ? Kind : "linked",
-                Mode = Mode == "listen" ? "listen" : "repeat",
+                Kind = Kind == "plain" || Kind == "cumulative" || Kind == "deep" || Kind == "chained" ? Kind : "linked",
+                Mode = Mode == "listen" || Mode == "turns" ? Mode : "repeat",
                 Gap = !double.IsNaN(Gap) && !double.IsInfinity(Gap) && Gap >= 0 ? Gap : 1,
                 ManualGap = ManualGap,
                 Speed = !double.IsNaN(Speed) && !double.IsInfinity(Speed) && Speed > 0 ? Speed : 1,
@@ -64,7 +64,8 @@ namespace Tikrar
     }
 
     /// <summary>What the player must do next. Type: "play" (from Start to End at Rate, then call Ended()), "wait" (Ms for
-    /// the learner, then Resume()), "await" (until the learner asks, then Resume()), "done".</summary>
+    /// the learner, then Resume()), "await" (until the learner asks, then Resume()), "turn"
+    /// (taking turns: the learner recites Start to End and the app listens; when they have finished, Resume()), "done".</summary>
     public sealed class Action
     {
         public string Type { get; }
@@ -79,7 +80,7 @@ namespace Tikrar
 
     public static class Engine
     {
-        public const string Version = "2.0.0";
+        public const string Version = "2.1.0";
 
         static long Half(double x) { return (long)Math.Floor(x + 0.5); }
 
@@ -109,6 +110,8 @@ namespace Tikrar
                 {
                     if (o.Kind == "linked")
                         steps.Add(new Step("wasl", 0, i, o.Wasl, units[0].Start, units[i].End));
+                    else if (o.Kind == "chained")
+                        steps.Add(new Step("wasl", i - 1, i, o.Wasl, units[i - 1].Start, units[i].End));
                     else if (o.Kind == "deep")
                         for (int f = i - 1; f >= 0; f--) steps.Add(new Step("wasl", f, i, o.Wasl, units[f].Start, units[i].End));
                 }
@@ -160,6 +163,7 @@ namespace Tikrar
             if (a == null) return "none";
             if (a.Type == "play") return "play:" + a.Step + "/" + a.Rep + "@" + a.Start + "-" + a.End;
             if (a.Type == "wait") return "wait:" + a.Ms;
+            if (a.Type == "turn") return "turn:" + a.Step + "/" + a.Rep + "@" + a.Start + "-" + a.End;
             return a.Type;
         }
     }
@@ -206,6 +210,7 @@ namespace Tikrar
         public Action Ended()
         {
             if (Phase != "playing") return Action;
+            if (Options.Mode == "turns") { Phase = "waiting"; var s = Steps[Step]; Action = new Action("turn", Step, Rep, s.Start, s.End); return Action; }
             if (Options.Mode != "repeat") return Advance();
             if (Options.ManualGap) { Phase = "waiting"; Action = new Action("await", Step, Rep); return Action; }
             long ms = Engine.GapMs(Steps[Step], Options);

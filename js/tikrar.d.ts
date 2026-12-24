@@ -1,12 +1,13 @@
 export declare const VERSION: string;
 export type Kind = "talqin" | "wasl" | "sard";
 export interface Unit { id?: string; start: number; end: number }
-export interface Options { talqin?: number; wasl?: number; sard?: number; kind?: "plain" | "cumulative" | "linked" | "deep"; mode?: "repeat" | "listen"; gap?: number | "manual"; speed?: number }
+export interface Options { talqin?: number; wasl?: number; sard?: number; kind?: "plain" | "cumulative" | "linked" | "deep" | "chained"; mode?: "repeat" | "listen" | "turns"; gap?: number | "manual"; speed?: number }
 export interface Step { kind: Kind; from: number; to: number; reps: number; start: number; end: number }
 export type Action =
   | { type: "play"; step: number; rep: number; start: number; end: number; rate: number }
   | { type: "wait"; ms: number; step: number; rep: number }
   | { type: "await"; step: number; rep: number }
+  | { type: "turn"; step: number; rep: number; start: number; end: number }
   | { type: "done" };
 export interface Progress { step: number; steps: number; rep: number; reps: number; phase: "idle" | "playing" | "gap" | "waiting" | "done"; remainingMs: number; totalMs: number }
 export declare const DEFAULTS: Readonly<Required<Options>>;

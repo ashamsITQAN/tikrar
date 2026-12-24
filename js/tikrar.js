@@ -6,7 +6,7 @@
  *   plan(units, options)      which passages are heard, in what order and how many times;
  *   new Session(units, options)   what the player must do next (play a passage, wait, wait for the learner, stop).
  */
-export const VERSION = "2.0.0";
+export const VERSION = "2.1.0";
 export const DEFAULTS = Object.freeze({ talqin: 5, wasl: 5, sard: 3, kind: "linked", mode: "repeat", gap: 1, speed: 1 });
 
 const count = (v, d) => (Number.isFinite(+v) && v !== null && v !== "" ? Math.max(0, Math.floor(+v)) : d);
@@ -19,7 +19,7 @@ export function normalize(options = {}) {
   const gap = o.gap === "manual" ? "manual" : Number.isFinite(+o.gap) && o.gap !== null && o.gap !== "" && +o.gap >= 0 ? +o.gap : DEFAULTS.gap;
   return {
     talqin: count(o.talqin, DEFAULTS.talqin), wasl: count(o.wasl, DEFAULTS.wasl), sard: count(o.sard, DEFAULTS.sard),
-    kind: ["plain", "cumulative", "deep"].includes(o.kind) ? o.kind : "linked", mode: o.mode === "listen" ? "listen" : "repeat", gap, speed,
+    kind: ["plain", "cumulative", "deep", "chained"].includes(o.kind) ? o.kind : "linked", mode: ["listen", "turns"].includes(o.mode) ? o.mode : "repeat", gap, speed,
   };
 }
 
@@ -39,8 +39,9 @@ export function plan(units, options) {
   const step = (kind, from, to, reps) => ({ kind, from, to, reps, start: units[from].start, end: units[to].end });
   for (let i = 0; i < units.length; i++) {
     if (o.talqin > 0) steps.push(step("talqin", i, i, o.talqin));                                    // the new unit alone
-    if (i > 0 && o.wasl > 0) {   // joined to what came before: from the first unit (linked), or every way back (deep)
+    if (i > 0 && o.wasl > 0) {   // joined to what came before: from the first unit (linked), every way back (deep), or to the unit before only (chained)
       if (o.kind === "linked") steps.push(step("wasl", 0, i, o.wasl));
+      else if (o.kind === "chained") steps.push(step("wasl", i - 1, i, o.wasl));
       else if (o.kind === "deep") for (let f = i - 1; f >= 0; f--) steps.push(step("wasl", f, i, o.wasl));
     }
   }
@@ -68,6 +69,8 @@ export function totalMs(steps, options) { return remainingMs(steps, options, 0, 
  *   {type:"play", step, rep, start, end, rate}   play the audio from start to end (ms) at rate; then call ended()
  *   {type:"wait", ms, step, rep}                 leave the learner ms to recite; then call resume()
  *   {type:"await", step, rep}                    wait until the learner asks to go on; then call resume()
+ *   {type:"turn", step, rep, start, end}         taking turns: the learner recites the same passage (start to end, ms) and the app
+ *                                                listens; when the learner has finished, call resume()
  *   {type:"done"}                                the session is over
  * A report that does not fit the moment (ended() during a pause, say) changes nothing and returns the current action again.
  */
@@ -84,6 +87,7 @@ export class Session {
   ended() {
     if (this.phase !== "playing") return this.action;
     const o = this.options, s = this.steps[this.step];
+    if (o.mode === "turns") { this.phase = "waiting"; return (this.action = { type: "turn", step: this.step, rep: this.rep, start: s.start, end: s.end }); }
     if (o.mode !== "repeat") return this._advance();
     if (o.gap === "manual") { this.phase = "waiting"; return (this.action = { type: "await", step: this.step, rep: this.rep }); }
     const ms = gapMs(s, o);
@@ -112,4 +116,4 @@ export function locate(segments, ms) {
 
 /* The one-line forms used by the shared test vectors (../tests/vectors.txt). */
 export const planText = (steps) => steps.map((s) => `${s.kind}:${s.from}-${s.to}x${s.reps}@${s.start}-${s.end}`).join(";");
-export const actionText = (a) => (!a ? "none" : a.type === "play" ? `play:${a.step}/${a.rep}@${a.start}-${a.end}` : a.type === "wait" ? `wait:${a.ms}` : a.type);
+export const actionText = (a) => (!a ? "none" : a.type === "play" ? `play:${a.step}/${a.rep}@${a.start}-${a.end}` : a.type === "wait" ? `wait:${a.ms}` : a.type === "turn" ? `turn:${a.step}/${a.rep}@${a.start}-${a.end}` : a.type);

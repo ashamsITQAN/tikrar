@@ -5,7 +5,7 @@ No dependencies, no audio, no timers. plan() says what is heard, in what order a
 player must do next. Times are whole milliseconds."""
 import math
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 DEFAULTS = {"talqin": 5, "wasl": 5, "sard": 3, "kind": "linked", "mode": "repeat", "gap": 1, "speed": 1}
 
 
@@ -30,8 +30,8 @@ def normalize(options=None):
         g = _number(gap)
         gap = g if g is not None and g >= 0 else DEFAULTS["gap"]
     return {"talqin": count("talqin"), "wasl": count("wasl"), "sard": count("sard"),
-            "kind": o.get("kind") if o.get("kind") in ("plain", "cumulative", "deep") else "linked",
-            "mode": "listen" if o.get("mode") == "listen" else "repeat",
+            "kind": o.get("kind") if o.get("kind") in ("plain", "cumulative", "deep", "chained") else "linked",
+            "mode": o.get("mode") if o.get("mode") in ("listen", "turns") else "repeat",
             "gap": gap, "speed": speed if speed is not None and speed > 0 else DEFAULTS["speed"]}
 
 
@@ -52,8 +52,8 @@ def plan(units, options=None):
         return {"kind": kind, "from": f, "to": t, "reps": reps, "start": units[f]["start"], "end": units[t]["end"]}
     for i in range(len(units)):
         if o["talqin"] > 0: steps.append(step("talqin", i, i, o["talqin"]))
-        if i > 0 and o["wasl"] > 0 and o["kind"] in ("linked", "deep"):
-            for f in (range(i - 1, -1, -1) if o["kind"] == "deep" else [0]):
+        if i > 0 and o["wasl"] > 0 and o["kind"] in ("linked", "deep", "chained"):
+            for f in (range(i - 1, -1, -1) if o["kind"] == "deep" else [i - 1] if o["kind"] == "chained" else [0]):
                 steps.append(step("wasl", f, i, o["wasl"]))
     if len(units) > 1 and o["sard"] > 0 and o["kind"] != "plain": steps.append(step("sard", 0, len(units) - 1, o["sard"]))
     return steps
@@ -88,7 +88,7 @@ def locate(segments, ms):
 
 class Session:
     """start() -> action; ended() after a passage is played; resume() after the pause or when the learner says go on;
-    next(), previous(), restart(), go_to(i) -> action. Actions are dicts: {"type": "play"|"wait"|"await"|"done", ...}."""
+    next(), previous(), restart(), go_to(i) -> action. Actions are dicts: {"type": "play"|"wait"|"await"|"turn"|"done", ...}."""
 
     def __init__(self, units, options=None):
         self.options = normalize(options); self.steps = plan(units, self.options)
@@ -119,6 +119,9 @@ class Session:
     def ended(self):
         if self.phase != "playing": return self.action
         o = self.options
+        if o["mode"] == "turns":
+            s = self.steps[self.step]
+            self.phase = "waiting"; self.action = {"type": "turn", "step": self.step, "rep": self.rep, "start": s["start"], "end": s["end"]}; return self.action
         if o["mode"] != "repeat": return self._advance()
         if o["gap"] == "manual":
             self.phase = "waiting"; self.action = {"type": "await", "step": self.step, "rep": self.rep}; return self.action
@@ -146,4 +149,5 @@ def action_text(a):
     if not a: return "none"
     if a["type"] == "play": return f'play:{a["step"]}/{a["rep"]}@{a["start"]}-{a["end"]}'
     if a["type"] == "wait": return f'wait:{a["ms"]}'
+    if a["type"] == "turn": return f'turn:{a["step"]}/{a["rep"]}@{a["start"]}-{a["end"]}'
     return a["type"]
