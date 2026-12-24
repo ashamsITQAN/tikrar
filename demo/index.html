@@ -37,7 +37,7 @@
       <option value="manual">مقاطعي: أُدخل تزمينها وملف صوتها</option>
     </select></label><small id="src">جارٍ تحميل تلاوة بدر التركي…</small></div>
     <div id="ayah" aria-live="off"></div>
-    <p style="margin:0 0 6px"><small>تلاوة سورة البقرة لبدر التركي مزمّنة على ثلاثة مستويات: الآية، والجملة، والكلمة. المكوّن يلقّن بالجمل أو بالآيات بالخطوات نفسها، والدالة <code>locate</code> تخبر بالجملة والكلمة المتلوّة الآن فتُظلَّلان. سطر لكل مقطع: البداية والنهاية بالميلي ثانية في ملف السورة.</small></p>
+    <p style="margin:0 0 6px"><small>تلاوة سورة البقرة لبدر التركي وتزمينها على ثلاثة مستويات (الآية، والجملة، والكلمة) تُقرأ من فنار مباشرة عند فتح الصفحة. المكوّن يلقّن بالجمل أو بالآيات بالخطوات نفسها، والدالة <code>locate</code> تخبر بالجملة والكلمة المتلوّة الآن فتُظلَّلان. سطر لكل مقطع: البداية والنهاية بالميلي ثانية في ملف السورة.</small></p>
     <textarea id="units" disabled></textarea>
     <div class="row" id="filerow" hidden style="margin-top:8px"><label style="margin:0">ملف الصوت (اختياري) <input type="file" id="file" accept="audio/*"></label><small>بلا ملف: محاكاة بساعة وهمية.</small></div>
     <audio id="audio" preload="auto"></audio>
@@ -78,14 +78,30 @@ class FakeAudio { constructor() { this.currentTime = 0; this.playbackRate = 1; t
 const fake = new FakeAudio(), audio = $("#audio"); let useFile = false, player = null, kursiUrl = "", fileUrl = "";
 $("#file").addEventListener("change", (e) => { const f = e.target.files[0]; fileUrl = f ? URL.createObjectURL(f) : ""; pickAudio(); });
 
-// Ayat al-Kursi (al-Baqarah 255) recited by Badr al-Turki: its nine phrases, and each word with its time, in ms of the surah's audio.
-// From the recitation's three-level timing (ayah, phrase, word); the audio is the reciter's al-Baqarah in Fanar (recitation 11).
-const KURSI = [{"start":6339825,"end":6348205,"words":[["اللَّهُ",6339825,6341000],["لَا",6341000,6342640],["إِلَٰهَ",6342640,6343520],["إِلَّا",6343520,6344360],["هُوَ",6344360,6344780],["الْحَيُّ",6344780,6345680],["الْقَيُّومُ ۚ",6345680,6347940]]},{"start":6348205,"end":6354175,"words":[["لَا",6348521,6348861],["تَأْخُذُهُ",6348861,6349983],["سِنَةٌ",6349983,6351606],["وَلَا",6351606,6352097],["نَوْمٌ ۚ",6352097,6353940]]},{"start":6354175,"end":6358892,"words":[["لَّهُ",6354409,6354908],["مَا",6354908,6355288],["فِي",6355288,6355507],["السَّمَاوَاتِ",6355507,6356824],["وَمَا",6356824,6357353],["فِي",6357353,6357632],["الْأَرْضِ ۗ",6357632,6358495]]},{"start":6358892,"end":6366935,"words":[["مَن",6359300,6360190],["ذَا",6360190,6360480],["الَّذِي",6360480,6361210],["يَشْفَعُ",6361210,6362120],["عِندَهُ",6362120,6364780],["إِلَّا",6364780,6365550],["بِإِذْنِهِ ۚ",6365550,6366660]]},{"start":6366935,"end":6372095,"words":[["يَعْلَمُ",6367259,6367978],["مَا",6367978,6368337],["بَيْنَ",6368337,6368896],["أَيْدِيهِمْ",6368896,6370054],["وَمَا",6370054,6370613],["خَلْفَهُمْ ۖ",6370613,6371860]]},{"start":6372095,"end":6381265,"words":[["وَلَا",6372350,6372869],["يُحِيطُونَ",6372869,6373948],["بِشَيْءٍ",6373948,6375346],["مِّنْ",6375346,6375786],["عِلْمِهِ",6375786,6377584],["إِلَّا",6377584,6378373],["بِمَا",6378373,6379032],["شَاءَ ۚ",6379032,6380940]]},{"start":6381265,"end":6385998,"words":[["وَسِعَ",6381580,6382120],["كُرْسِيُّهُ",6382120,6383260],["السَّمَاوَاتِ",6383260,6384620],["وَالْأَرْضَ ۖ",6384620,6385625]]},{"start":6385998,"end":6389685,"words":[["وَلَا",6386380,6386900],["يَئُودُهُ",6386900,6388080],["حِفْظُهُمَا ۚ",6388080,6389520]]},{"start":6389685,"end":6393645,"words":[["وَهُوَ",6389880,6390350],["الْعَلِيُّ",6390350,6391520],["الْعَظِيمُ",6391520,6393645]]}];
-const WORDS = KURSI.flatMap((p) => p.words.map(([text, start, end]) => ({ text, start, end })));
-fetch("https://api.cms.itqan.dev/recitations/11/?page=2&page_size=1").then((r) => r.json()).then((j) => {
-  const t = j.results && j.results[0]; if (!t || t.surah_number !== 2 || !t.audio_url) throw new Error("no track");
-  kursiUrl = t.audio_url; pickAudio();
-}).catch(() => { $("#src").textContent = "تعذّر تحميل التلاوة من فنار: تعمل الصفحة بمحاكاة بلا صوت."; });
+// Ayat al-Kursi (al-Baqarah 255) recited by Badr al-Turki (Fanar recitation 11): the audio and its timing at three levels,
+// the ayah, its phrases (Fanar's sentences) and each word, read from Fanar's public API when the page opens, as Fanar gives them.
+const FANAR = "https://api.cms.itqan.dev", REC = 11, SURAH = 2, AYAH = "2:255";
+let KURSI = [], WORDS = [], AYAH_AT = null;   // the phrases [{start, end, words: [{pos, text}]}]; the timed words [{start, end, from, to}]; the ayah {start, end}
+const atOrBefore = (list, ms) => { let k = 0; list.forEach((x, i) => { if (x.start <= ms) k = i; }); return k; };
+fetch(`${FANAR}/recitations/${REC}/?surah=${SURAH}&page_size=1&include_words=true&include_sentences=true`).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then((j) => {
+  const t = (j.results || []).find((x) => x.surah_number === SURAH); if (!t || !t.audio_url) throw new Error("no track");
+  const at = (t.ayahs_timings || []).find((a) => a.ayah_key === AYAH); if (!at) throw new Error("no ayah timing");
+  AYAH_AT = { start: at.start_ms, end: at.end_ms };
+  const sents = (t.sentences_timings || []).filter((x) => x.start_ayah_key === AYAH && x.end_ayah_key === AYAH).sort((a, b) => a.start_ms - b.start_ms);
+  KURSI = (sents.length ? sents.map((x) => ({ start: x.start_ms, end: x.end_ms })) : [{ ...AYAH_AT }]).map((x) => ({ ...x, words: [] }));
+  // a word read twice (a repetition) is timed twice but written once; a timed piece that names no word lights nothing
+  const pieces = (t.words_timings || []).filter((w) => w.ayah_key === AYAH && w.position != null).sort((a, b) => a.start_ms - b.start_ms || a.order - b.order);
+  WORDS = pieces.map((w) => ({ start: w.start_ms, end: w.end_ms, from: w.position, to: w.end_position || w.position }));
+  const first = new Map(); pieces.forEach((w) => { if (!first.has(w.position)) first.set(w.position, w); });
+  [...first.keys()].sort((a, b) => a - b).forEach((pos) => { const w = first.get(pos); KURSI[atOrBefore(KURSI, w.start_ms)].words.push({ pos, text: w.text }); });
+  kursiUrl = t.audio_url;
+  $("#preset").querySelector('[value="phrases"]').textContent = `آية الكرسي بصوت بدر التركي: جملةً جملة (${ar(KURSI.length)} ${KURSI.length > 10 ? "جملة" : "جمل"})`;
+  setPreset();
+}).catch(() => {
+  $("#preset").querySelectorAll('[value="phrases"],[value="ayah"]').forEach((o) => { o.disabled = true; });
+  $("#preset").value = "manual"; setPreset();
+  $("#src").textContent = "تعذّر تحميل التلاوة وتزمينها من فنار: أدخل مقاطعك، أو جرّب بمحاكاة بلا صوت.";
+});
 // The audio for the chosen units: the reciter's al-Baqarah for Ayat al-Kursi, the reader's file for their own units, else the stand-in.
 function pickAudio() {
   const manual = $("#preset").value === "manual", url = manual ? fileUrl : kursiUrl;
@@ -94,12 +110,12 @@ function pickAudio() {
 }
 function showAyah() {
   const on = $("#preset").value !== "manual"; $("#ayah").hidden = !on; if (!on) return;
-  $("#ayah").replaceChildren(...KURSI.map((p, i) => { const ph = document.createElement("span"); ph.className = "ph"; p.words.forEach(([text], j) => { const w = document.createElement("span"); w.className = "w"; w.textContent = text; ph.append(w, " "); }); const n = document.createElement("sup"); n.textContent = ar(i + 1); ph.append(n, " "); return ph; }));
+  $("#ayah").replaceChildren(...KURSI.map((p, i) => { const ph = document.createElement("span"); ph.className = "ph"; p.words.forEach(({ pos, text }) => { const w = document.createElement("span"); w.className = "w"; w.dataset.pos = pos; w.textContent = text; ph.append(w, " "); }); const n = document.createElement("sup"); n.textContent = ar(i + 1); ph.append(n, " "); return ph; }));
 }
 function setPreset() {
   const v = $("#preset").value;
   if (v === "phrases") $("#units").value = KURSI.map((p) => `${p.start} ${p.end}`).join("\n");
-  if (v === "ayah") $("#units").value = `${KURSI[0].start} ${KURSI[KURSI.length - 1].end}`;
+  if (v === "ayah") $("#units").value = AYAH_AT ? `${AYAH_AT.start} ${AYAH_AT.end}` : "";
   $("#units").disabled = v !== "manual"; $("#filerow").hidden = v !== "manual";
   showAyah(); pickAudio(); if (!player) paintPlan();
 }
@@ -110,9 +126,9 @@ $("#mode").addEventListener("change", gapState); gapState();
 // While the reciter recites: the phrase and the word now heard, found with locate().
 function follow(ms) {
   if ($("#preset").value === "manual") return;
-  const pi = T.locate(KURSI, ms), wi = T.locate(WORDS, ms);
+  const pi = T.locate(KURSI, ms), wi = T.locate(WORDS, ms), w = WORDS[wi];
   $("#ayah").querySelectorAll(".ph").forEach((el, i) => el.classList.toggle("on", i === pi));
-  $("#ayah").querySelectorAll(".w").forEach((el, i) => el.classList.toggle("on", i === wi));
+  $("#ayah").querySelectorAll(".w").forEach((el) => el.classList.toggle("on", !!w && +el.dataset.pos >= w.from && +el.dataset.pos <= w.to));
 }
 
 const units = () => $("#units").value.split("\n").map((l) => l.trim().split(/[\s,;-]+/).map(Number)).filter((p) => p.length >= 2 && p[1] > p[0]).map(([start, end], i) => ({ id: String(i + 1), start, end }));
